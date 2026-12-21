@@ -1,0 +1,35 @@
+# macOS and Windows
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Unity generated directories. Keep asset .meta files and package manifests.
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Bb]uild/
+[Bb]uilds/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# IDE and Unity-generated solution files
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.suo
+*.userprefs
+
+# Local signing files and environment overrides
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env
+.env.local
