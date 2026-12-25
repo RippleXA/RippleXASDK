@@ -1,82 +1,259 @@
-# RippleXA Unity Lite · 0.1.0 开发预览
+# RippleXA Unity Lite 0.2.1 接入指南
 
-面向 Android 和 iOS 游戏。按当前源码使用的 API 推算，最低版本为 **Unity 2020.1**，建议从 Unity 2021.3 LTS 或更高版本开始集成。
+[返回 SDK 首页](../../README.md) · [下载源码](RippleXA.cs) · [示例脚本](Demo/SharePanelDemo.cs) · [更新记录](../../CHANGELOG.md)
 
-- 网络请求使用 [UnityWebRequest.result](https://docs.unity3d.com/2020.1/Documentation/ScriptReference/Networking.UnityWebRequest-result.html)。[2019.4 的实现](https://github.com/Unity-Technologies/UnityCsReference/blob/2019.4/Modules/UnityWebRequest/Public/UnityWebRequest.bindings.cs) 缺少该属性，当前源码不能直接编译。
-- Unity 2020.1 已提供 [Deep Link 事件](https://docs.unity3d.com/2020.1/Documentation/ScriptReference/Application-deepLinkActivated.html) 和 [iOS 工程导出接口](https://docs.unity3d.com/2020.1/Documentation/ScriptReference/iOS.Xcode.PBXProject.html)。
-- 兼容性检查使用 C# 7.3 编译源码和 Demo，覆盖 Android、iOS、Editor 及两种移动平台的 Editor 分支。使用模拟 Unity API，尚未通过真实 Unity Editor、IL2CPP、Xcode 或设备验证。
+Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收方打开游戏后解析邀请来源。复制一个 C# 文件即可接入核心功能。示例 Prefab、Play 来源读取与业务事件可按需选用。
 
-只将 RippleXA.cs 放入 Assets 下的普通运行时代码目录。无需导入 Demo。所有公开方法在 Unity 主线程调用。
+> [!CAUTION]
+> ![🔴 已知阻塞](../../docs/status/blocked.svg) **线上 HTTPS**
+> 2026-12-25 核对时，`https://sdk.ripplexa.com` 的证书与主机名不匹配。真实请求可能返回 `network_error`。请先跑 Mock，等待平台确认修复后再做联网验收。不要改用 HTTP 或禁用证书校验。
+>
+> ![🔴 待验证](../../docs/status/untested.svg) **真机验收**　系统面板、商店安装、深链和真实归因仍待端到端测试。发布游戏前请查看[验证记录](#验证记录)和[已知限制](#已知限制)。
 
-## 1. 手动初始化
+## 快速开始
 
-在游戏启动脚本的 Awake 中执行一次。初始化读取或生成本地安装 ID，不访问网络。相同参数可重复调用，切换配置需重新启动游戏。
+### 运行示例
+
+1. 下载 [RippleXA.cs](RippleXA.cs)，放在 `Assets/RippleXA/` 等运行时目录。不要放入 `Editor`，不要同时保留两份源码。
+2. 可选导入整个 [Demo](Demo/) 目录并保留 .meta 文件。把 [SharePanel.prefab](Demo/SharePanel.prefab) 拖入空场景，点击 Play。示例自行初始化，在已经初始化 SDK 的场景会禁用自己。
+3. 显示 `Ready / mock` 后点击 **Share invite**，在编辑器中检查示例文案和链接。点击 **Deep Link** 或 **Referrer**，应看到对应来源和 `mock`。连续相同链接在两秒内会被去重。
+
+Mock 不请求 RippleXA 服务，不访问真实商店，也不生成有效分享或成功归因。移动设备仍会调用系统面板，请仅选择测试接收端。
+
+### 接到自己的分享按钮
+
+跳过 Demo 时，将下面的代码保存为 `InviteButton.cs`。挂到启动时可用的对象，将 Unity Button 的 On Click 绑定到 `InviteButton.ShareInvite`。所有公开方法都在 Unity 主线程调用。
 
 ```csharp
-RippleXA.Init("g_demo", "p_demo", RippleXA.Environment.Mock);
+using UnityEngine;
+
+public sealed class InviteButton : MonoBehaviour
+{
+    void Awake()
+    {
+        RippleXA.Init("g_demo", "p_demo", RippleXA.Environment.Mock);
+    }
+
+    public void ShareInvite()
+    {
+        RippleXA.Share("cfg_invite");
+    }
+}
 ```
 
-按 SHARE-SDK.md v1 第 3 节，gameId 对应 games.id，rippleId 对应 packages.id。bundle_id 自动取 Application.identifier。不要填写管理员凭据或游戏密钥。
+`Init` 是手动初始化，默认不发网络请求。相同参数可重复调用。需要切换游戏、包体、环境、地址或语言时请重启应用。配置不限制场景时可以直接调用上面的一行分享代码。
 
-Sandbox 和 Production 需要第四个参数 apiOrigin（由厂商配置的可信 HTTPS 源站，不含路径）。真实域名待后端确定，请分环境传入，避免共用。第五个参数 locale 可显式指定游戏语言，例如 zh-CN。Editor 联调时先选择 Android 或 iOS 构建目标。
+## 联网配置
 
-## 2. 分享按钮
+接入方在 Console 创建并发布落地页和分享活动，确认发送包、目标包、场景和渠道。旧配置改动后需要重新发布。SDK 读取生效版本。以下 ID 均为占位符，请替换成自己的值。
+
+|参数|填写方式|
+|---|---|
+|`gameId`|游戏 ID，最多 20 个 UTF-8 字节|
+|`rippleId`|当前发送或接收包体的 Ripple ID，对应服务端 `ripple_id`。Android 与 iOS 分别配置，最多 20 字节|
+|`configId`|已发布的活动配置 ID，最多 20 字节。不要填卡片 ID 或落地页 ID|
+|`apiOrigin`|平台确认可用的 HTTPS 源站，不带 API 路径、查询串、片段或凭证。Sandbox 和 Production 均须显式指定|
+|`locale`|可选的 BCP 47 语言标签，最长 35 字节。默认读取当前 UI 语言，无法获取时使用 `und`|
+|`scenarioId`|仅在活动限定场景时必填，最多 64 字节。必须与已发布的场景列表一致|
+|`channel`|系统面板固定使用 `system`。请在活动允许渠道中加入该值，不能以 Facebook 等目标渠道代替|
+
+在面向真实服务的构建中，将前面 `Awake` 里的初始化调用替换为类似以下的代码。沙箱地址示例使用保留域名，不能直接联网。
 
 ```csharp
-RippleXA.Share("cfg_invite");
+#if UNITY_ANDROID
+RippleXA.Init("g_demo", "p_android", RippleXA.Environment.Sandbox,
+    "https://sandbox.example.com", "zh-CN");
+#elif UNITY_IOS
+RippleXA.Init("g_demo", "p_ios", RippleXA.Environment.Sandbox,
+    "https://sandbox.example.com", "zh-CN");
+#endif
 ```
 
-需要结果时可传第二个参数，例如 `RippleXA.Share("cfg_invite", r => Debug.Log(r.Error ?? r.Status));`。Mock 使用保留域名，链接不能完成真实跳转。Editor 预览文案和 URL，手机请求系统文本与链接分享。Android 只知道是否提交面板，结果为 unknown。iOS 根据面板回调给出 dispatched、cancelled 或 failed。所有状态都不能证明收件人收到分享。
+- Editor 联调前切换到 Android 或 iOS 构建目标。`Application.identifier` 必须与后台登记的应用包名一致，`Application.version` 对应应用版本。平台、SDK 版本和安装标识由 Lite 填充。
+- 环境枚举不自动选择域名。分别配置测试与生产地址，避免将测试数据写入正式环境。真实请求失败不会降级为 Mock。
+- SDK 不需要管理员账号、Console Cookie、API Token、Game Secret 或游戏服务端事件密钥。请勿将它们放入 Unity 项目。
 
-iOS 导出会生成 Libraries/RippleXALite.mm 并加入 UnityFramework。源码在 RippleXA.cs 末尾，使用 Unity iOS Build Support 和 Xcode 编译。移除 SDK 后请重新干净导出。
+## 场景和预取
 
-## 3. 接收归因
-
-在用户同意后、完成 Init 的启动场景中注册一次。以下域名仅用于示例，正式环境应使用自己配置的域名。
+需要展示分享文案、校验系统分享权限或限定场景时，可用以下两个方法替换 `InviteButton` 内的分享方法。预取是可选步骤。直接分享时使用相同的场景 ID 即可。
 
 ```csharp
-RippleXA.AttributionReceived += OnAttribution;
-RippleXA.EnableAttribution("open.example.com", "share.example.com",
-    listenForLinks: true, readPlay: Application.platform == RuntimePlatform.Android);
+const string Config = "cfg_invite";
+const string Scenario = "scn_invite";
+
+void Start()
+{
+    RippleXA.Prefetch(Config, (preview, error) =>
+    {
+        if (error != null) { Debug.LogWarning(error); return; }
+        if (System.Array.IndexOf(preview.channels, "system") < 0)
+        {
+            Debug.LogWarning("当前活动未允许 system");
+            return;
+        }
+        Debug.Log(preview.card.title + " / " + preview.config_version);
+    }, scenarioId: Scenario);
+}
+
+public void ShareInvite()
+{
+    if (RippleXA.IsBusy) return;
+    RippleXA.ShareWithOptions(Config, new RippleXA.ShareOptions
+    {
+        ScenarioId = Scenario
+    }, result => Debug.Log(result.Error ?? result.Status));
+}
 ```
 
+- `Prefetch` 返回卡片、版本字符串、语言、渠道和缓存时长。省略 channel 可查看允许列表，传 `channel: "system"` 可验证指定渠道。预取不会生成分享链接，也不上传安装 ID。
+- 仅缓存最近一组完整请求参数对应的预览，最长 300 秒。需要立即检查新版本时传 `refresh: true`。回调在 Mock 和缓存命中时可能同步执行。示例仅打印诊断信息，实际界面可以根据结果决定是否启用按钮。
+- 每次点击都会请求新的分享链接，以创建分享返回的版本为准。可从 `Result` 读取 `ShareId`、`RefCode`、`ConfigVersion`、`CardId`、`Status`、`Error`、`IsMock`。不要把分享回调作为发奖依据。
+
+### 附带邀请参数
+
+在 Console 发布路由名称和允许的参数名后，再把这些字段加入 `ShareOptions`。下例假设允许参数 `room`。
+
 ```csharp
-void OnAttribution(RippleXA.Attribution a)
+var options = new RippleXA.ShareOptions
+{
+    ScenarioId = "scn_invite",
+    UserKey = "player_01",
+    RouteArgs = new System.Collections.Generic.Dictionary<string, string>
+    {
+        { "room", "A12" }
+    }
+};
+RippleXA.ShareWithOptions("cfg_invite", options);
+```
+
+`UserKey` 可省略，仅传经授权的业务匿名标识，最多 128 字节。路由参数最多 10 对，键和值各限 1–128 个 ASCII 字母、数字、下划线或短横线。不要传联系方式、凭证或任意跳转地址。接收方必须再校验目标和用户权限。
+
+### 系统面板
+
+|平台|交接及回调|
+|---|---|
+|Android|通过 Intent 交给系统选择器。拉起后为 `unknown`，启动失败为 `failed`|
+|iOS|导出 Xcode 时生成 `Libraries/RippleXALite.mm` 并加入 UnityFramework。面板回调为 `dispatched`、`cancelled` 或 `failed`|
+|Unity Editor|使用预览框，关闭后为 `unknown`。真实环境下仍可能创建分享和上报事件，离线演示请使用 Mock|
+
+`dispatched` 和 `unknown` 均不能证明收件人打开或分享送达。iOS 桥接源码位于 [RippleXA.cs](RippleXA.cs) 末尾，需要 iOS Build Support 和 Xcode。移除 SDK 后请干净导出，避免残留旧桥接文件。
+
+## 接收归因
+
+在用户授权且 Init 完成后订阅事件，再启用采集。下面的方法可放入持久化的启动组件，初始化后调用 `EnableInvites()`。将示例域名替换为平台分配的唤起域和分享域，仅传主机名。
+
+```csharp
+void EnableInvites()
+{
+    RippleXA.AttributionReceived += OnInvite;
+    RippleXA.EnableAttribution("open.example.com", "share.example.com",
+        listenForLinks: true,
+        readPlay: Application.platform == RuntimePlatform.Android);
+}
+
+void OnInvite(RippleXA.Attribution a)
 {
     if (a.IsMock || a.Status != "matched") return;
-    // 仅按游戏白名单处理 a.RouteName，奖励另由游戏后端确认。
+    string room;
+    if (a.RouteName == "team_invite" && a.RouteArgs != null &&
+        a.RouteArgs.TryGetValue("room", out room))
+    {
+        // 在游戏后端验证房间和权限，验证通过后再进入。
+    }
 }
-void OnDestroy() { RippleXA.AttributionReceived -= OnAttribution; }
+
+void OnDestroy()
+{
+    RippleXA.AttributionReceived -= OnInvite;
+}
 ```
 
-- Deep Link 读取 Application.absoluteURL 并监听 Application.deepLinkActivated。只接受精确 HTTPS 主机和 /a/{click_id}、/s/{ref_code}，暂限字母、数字、下划线、短横线，最长 256 字符。拒绝查询串、片段及额外路径，连续相同链接两秒内去重。
-- 仍需宿主配置 [Android App Links](https://developer.android.com/training/app-links/add-applinks) 和 [iOS Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains)，并部署对应域名关联文件。可按 [Unity 链接事件说明](https://docs.unity3d.com/ScriptReference/Application-deepLinkActivated.html) 检查冷、热启动。
-- 主动读取 Play 来源需在 Android 宿主 Gradle dependencies 内加入 `implementation 'com.android.installreferrer:installreferrer:2.2'`，已有依赖时复用。在开启混淆的工程加入 `-keep class com.android.installreferrer.api.** { *; }`。参考 [Google 官方接入指南](https://developer.android.com/google/play/installreferrer/library)。SDK 不自动改写 Gradle。缺库会回调失败，不阻塞分享。
-- readPlay 默认关闭。也可在首次运行时手动调用 RippleXA.ReadPlayReferrer()。连接超时 5 秒，不阻塞游戏。成功读取后记录完成状态或待上传请求。失败后下次主动调用或重新启用 readPlay 会重试，待上传请求复用 event_id。不要在每次切回前台时重新查询。
-- 若游戏已有采集器，使用下面的手动模式。传入 Play 返回的内层查询串，不传商店 URL。手动模式无需新增 Play 依赖。方法返回值表示本次输入是否被接收，归因结果由事件返回。
+- 开启链接监听后读取一次冷启动地址并监听热启动事件。仅接收已配置 HTTPS 主机上的 `/a/{click_id}` 或 `/s/{ref_code}`，拒绝查询串、片段及额外路径。标识最长 128 位，字符集与路由参数相同。
+- 宿主仍需配置 [Android App Links](https://developer.android.com/training/app-links/add-applinks) 和 [iOS Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains)，并由域名管理方部署匹配包名与签名的关联文件。
+- 归因结果包含 `Source`、`Status`、`Reason`。匹配时还可读取 `AttributionId`、`RefCode`、`ConfigId`、`ConfigVersion`、`CardId`、`LandingPageId`、`Channel`、`Conversion`、`RouteName`、`RouteArgs`。直接打开时可能没有落地页或路由。`unmatched` 是有效业务结果，`failed` 表示调用失败，均不可自动发奖。
+- 深链的 `first_open` 依据本次启动是否生成安装标识判定。Play 安装来源按安装线索提交。SDK 不会在没有来源时伪造邀请。
+
+### Google Play Install Referrer
+
+主动读取默认关闭。开启 `readPlay` 或调用 `RippleXA.ReadPlayReferrer()` 前，在 Android 宿主的 Gradle dependencies 中加入以下依赖，项目已有时复用。
+
+```gradle
+implementation 'com.android.installreferrer:installreferrer:2.2'
+```
+
+启用混淆时保留 `-keep class com.android.installreferrer.api.** { *; }`。参考 [Google 接入指南](https://developer.android.com/google/play/installreferrer/library)。Lite 不自动修改 Gradle。缺库会返回 `play_library_unavailable`，不会阻断分享。连接超时为 5 秒。读取或上传失败后可再次主动调用，待上传请求复用原事件 ID。无需每次回到前台都查询。
+
+如果已有自己的采集器，将监听和主动读取都关闭，收到对应来源时分别转交。手动模式不要求 Lite 再添加 Play 依赖。
 
 ```csharp
 RippleXA.EnableAttribution("open.example.com", "share.example.com", false, false);
+// 收到 Deep Link 时调用
 RippleXA.HandleIncomingLink("https://open.example.com/a/clk_demo");
+// 从 Play 取得安装来源时调用，传内层查询串，不传商店 URL
 RippleXA.HandlePlayReferrer("utm_source=game&rx_click_id=clk_demo");
 ```
 
-Mock 仅返回 mock / captured，不模拟归因成功，也不查询真实商店。Play 只提取唯一 rx_click_id，不上传原始字符串。安装 ID、Play 完成状态和待上报内容存于 PlayerPrefs，接入方需评估系统备份跨安装恢复的影响。
+两个 Handle 方法返回是否接收输入。最终归因请看回调。Play 只接受唯一的 `rx_click_id`，不上传原始查询串。安装 ID、Play 处理状态和待上传请求保存在 PlayerPrefs。请评估系统备份恢复、数据授权与本地存储策略。归因事件凭证仅保存在进程内。
 
-## 4. 联调边界
+## 业务事件
 
-查找源码内 CONTRACT-DRAFT 和 MOCK-ONLY。当前以 WebConsole 仓库 docs/SHARE-SDK.md 和 docs/share-sdk.openapi.json 为草案。
+真实归因匹配后，在实际业务动作发生时调用。支持 `identify`、`register`、`tutorial`。退出或切换账号时调用 `RippleXA.ClearAttribution()`，清除当前归因身份和凭证。该调用不重置安装标识，也不会撤回已发给服务端的事件。
 
-|触发|草案接口|现状|
+```csharp
+RippleXA.TrackEvent("register", "player_01", error =>
+{
+    if (error != null) Debug.LogWarning(error);
+});
+```
+
+成功接收或确认重复时 error 为 null。服务端拒绝当前事件时返回具体错误码。请勿把 HTTP 200 当成全部事件已入账。支付确认和退款由游戏后端处理。
+
+|触发点|对应请求|次数|
 |---|---|---|
-|点击分享|POST /v1/shares|直接请求 system 渠道，无预取。校验配置、分享 ID、渠道、HTTPS 链接与过期时间|
-|分享结果|POST /v1/events|短期 event_token 仅用于 Bearer 请求头。异步尝试一次，核对 accepted / duplicate|
-|收到有效链接或 Play 来源|POST /v1/attributions/resolve|只返回归因 ID、状态、来源、原因、分享码和路由名等摘要，不执行跳转|
+|Init|本地初始化|0|
+|可选预取|POST `/v1/configs/resolve`|0 或 1|
+|真实分享|POST `/v1/shares`|每次点击 1 次|
+|系统面板返回后|POST `/v1/events`，分享结果|尝试 1 次异步上报|
+|有效链接或安装线索|POST `/v1/attributions/resolve`|每条接受的线索通常 1 次|
+|归因后的业务事件|POST `/v1/events`，业务事件|每次调用通常 1 次|
 
-待定项包括正式域名、错误码、路由参数、渠道限制、可选时间戳缺失时的处理（当前为 0）、归因凭证的后续用途和重试策略。当前 first_open 根据安装标识是否首次生成判定，Play 安装来源按草案固定 true。未接入配置预取、图片、自定义业务参数、业务事件、分享结果持久重试和完整归因路由。真实请求失败不会退回 Mock。
+## 错误排查
 
-## 5. 验收
+|错误或现象|检查方法|
+|---|---|
+|`select_mobile_target`|在 Unity 切换到 Android 或 iOS 构建目标|
+|`invalid_config`、`invalid_options`|检查 ID、场景、参数个数、字符和长度。服务端仍会校验白名单|
+|`NOT_ALLOWED`|核对包体、场景和已发布渠道。先不传 channel 预取，再确认 channels 包含 system|
+|`CONFIG_NOT_RELEASED`|先发布落地页，再发布活动配置。强制刷新预览核对版本|
+|`busy`、`panel_unavailable`|避免重复点击。检查当前 Activity 或 iOS 展示控制器和桥接文件|
+|`network_error`、`http_…`|检查 HTTPS 主机名、证书、网络和网关。不要关闭 TLS 校验|
+|`attribution_required`、`invalid_event`|确认本次会话已有真实匹配、凭证未清除，事件名和用户标识有效|
+|`INVALID_EVENT`、`SCOPE_MISMATCH`、`IDEMPOTENCY_CONFLICT`|服务端逐项拒绝。检查事件字段、归因范围和重复事件内容，避免盲目重发|
+|`event_rejected`|响应未确认本次事件或拒绝信息异常。保留脱敏信息联系技术支持|
 
-导入 Demo 整个目录并保留 .meta，将 SharePanel.prefab 拖入空场景。Play 模式分别点击 Share invite、Deep Link、Referrer。面板应预览示例文案，后两个按钮显示对应来源及 mock。Demo 使用独立场景，避免和游戏初始化冲突。
+## 已知限制
 
-真机待测项包括 Android 文本接收、缺少 Play 库时的降级、Google Play 内测安装后读取一次来源、断网重启重传、iPhone 取消与分享、iPad 弹窗位置、重复导出 Xcode、两端冷启动和热启动、外域拒绝及 release 混淆。真实后端可用后检查分享与上报各一次、空启动零请求、每条有效归因线索一次解析。
+> [!CAUTION]
+> ![🔴 未实现](../../docs/status/missing.svg) **可靠离线队列**　分享结果与业务事件暂不持久重试。失败的分享结果只记录警告。Play 安装来源有独立的暂存和恢复逻辑。
+>
+> ![🔴 未实现](../../docs/status/missing.svg) **全量分析**　Lite 不自动上报无来源会话、全量活跃或 SDK 调用指标，也不提供客户端支付结算。
+>
+> ![🔴 未实现](../../docs/status/missing.svg) **扩展分享**　目前发送文本和链接。预览中的 image_url 不会作为二进制图片附件发送。未集成第三方社交平台 SDK。
+>
+> ![🔴 平台限制](../../docs/status/platform.svg)　Android 系统面板无法确认最终发送结果。iOS 经 App Store 安装后没有可用的邀请线索时，Lite 无法恢复原始邀请。
+
+## 验证记录
+
+按源码使用的 [UnityWebRequest.result](https://docs.unity3d.com/2020.1/Documentation/ScriptReference/Networking.UnityWebRequest-result.html) 等 API 推算，最低版本为 Unity 2020.1。建议使用 Unity 2021.3 LTS 或更高版本进行项目验证。
+
+本次使用 Unity 6000.7.1f1，在隔离工程中检查 0.2.1 源码。
+
+|检查项|结果|
+|---|---|
+|Android 与 iOS 构建目标|两个目标各通过 16 项 Editor Mock 检查，Demo 脚本编译通过|
+|文档示例与事件回执|7 段 C# 示例编译通过。使用模拟响应验证接收、重复、错误 ID、服务端拒绝、非法错误码和网络失败|
+|Android|IL2CPP APK 构建、签名和元数据检查通过|
+|iOS|Xcode 工程导出通过，桥接源文件已加入 UnityFramework，使用 iPhoneOS SDK 单独编译 arm64 桥接文件通过|
+|![🔴 待验证](../../docs/status/untested.svg) iOS 完整应用|尚未验证完整应用的 Xcode 链接、签名和安装|
+
+![🔴 待验证](../../docs/status/untested.svg)　Unity 最低版本、正式签名和混淆、Android 与 iOS 真机面板、iPad 弹窗、断网重启、冷热启动、Play 测试轨安装、iOS 商店回退及真实服务端归因。请在独立测试环境验收后再上线。

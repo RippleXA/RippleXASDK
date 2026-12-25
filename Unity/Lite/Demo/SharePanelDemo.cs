@@ -4,7 +4,9 @@ using UnityEngine;
 public sealed class SharePanelDemo : MonoBehaviour
 {
     public string configId = "cfg_invite";
-    private string status = "Ready";
+    public string scenarioId = "scn_invite";
+    private string status = "Loading preview...";
+    private bool canShare;
 
     void Start()
     {
@@ -18,6 +20,12 @@ public sealed class SharePanelDemo : MonoBehaviour
         }
         RippleXA.AttributionReceived += OnSource;
         RippleXA.EnableAttribution("open.example.com", "share.example.com");
+        RippleXA.Prefetch(configId, (preview, error) =>
+        {
+            canShare = error == null && preview?.channels != null &&
+                System.Array.IndexOf(preview.channels, "system") >= 0;
+            status = error ?? (canShare ? "Ready / " + preview.config_version : "system unavailable");
+        }, scenarioId);
     }
 
     void OnDestroy() { RippleXA.AttributionReceived -= OnSource; }
@@ -32,12 +40,16 @@ public sealed class SharePanelDemo : MonoBehaviour
         float x = Screen.width / scale / 2 - 152;
         GUI.Box(new Rect(x, y, 304, 252), "RippleXA Lite  /  MOCK");
         GUI.Label(new Rect(x + 20, y + 35, 264, 26), configId);
+        var previousEnabled = GUI.enabled;
+        GUI.enabled = previousEnabled && canShare && !RippleXA.IsBusy;
         if (GUI.Button(new Rect(x + 20, y + 65, 264, 54),
                        RippleXA.IsBusy ? "Opening..." : "Share invite") && !RippleXA.IsBusy)
         {
             status = "Opening...";
-            RippleXA.Share(configId, r => status = r.Error ?? r.Status);
+            RippleXA.ShareWithOptions(configId, new RippleXA.ShareOptions { ScenarioId = scenarioId },
+                r => status = r.Error ?? r.Status);
         }
+        GUI.enabled = previousEnabled;
         if (GUI.Button(new Rect(x + 20, y + 130, 128, 45), "Deep Link"))
             RippleXA.HandleIncomingLink("https://open.example.com/a/clk_demo");
         if (GUI.Button(new Rect(x + 156, y + 130, 128, 45), "Referrer"))
