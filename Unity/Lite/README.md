@@ -255,14 +255,13 @@ RippleXA.TrackEvent("register", "player_01", error =>
 
 按源码使用的 [UnityWebRequest.result](https://docs.unity3d.com/2020.1/Documentation/ScriptReference/Networking.UnityWebRequest-result.html) 等 API 推算，最低版本为 Unity 2020.1。建议使用 Unity 2021.3 LTS 或更高版本进行项目验证。
 
-本次使用 Unity 6000.7.1f1，在隔离工程中检查 0.2.1 源码。
+0.2.2 使用 Unity 6000.7.1f1 验证。Android 和 iOS 各通过 19 项 Editor 检查及 HTTPS 配置预取，包含正式域、自定义域和相似域的事件路由测试。
 
-|检查项|结果|
+| 检查项 | 结果 |
 |---|---|
-|Android 与 iOS 构建目标|两个目标各通过 16 项 Editor Mock 检查，Demo 脚本编译通过|
-|文档示例与事件回执|7 段 C# 示例编译通过。使用模拟响应验证接收、重复、错误 ID、服务端拒绝、非法错误码和网络失败|
-|Android|IL2CPP APK 构建、签名和元数据检查通过|
-|iOS|Xcode 工程导出通过，桥接源文件已加入 UnityFramework，使用 iPhoneOS SDK 单独编译 arm64 桥接文件通过|
-|![🔴 待验证](../../docs/status/untested.svg) iOS 完整应用|尚未验证完整应用的 Xcode 链接、签名和安装|
+| Android | ARM64 IL2CPP 构建、签名及安装通过。在 Android 11 真机验证系统面板、Telegram 测试消息、原始链接打开和分享事件 accepted 回执 |
+| iOS | Xcode 导出、桥接文件和无签名编译通过。🔴 尚未完成签名与真机验收 |
+| 分享预览 | Telegram 显示标题、描述。🔴 测试活动的图片地址不可用，未验证图片卡片 |
+| 回流与安装 | 🔴 测试域名关联文件缺失，唤起停在浏览器。商店测试内容不可用，尚未验证 Play 安装和首次启动归因 |
 
-![🔴 待验证](../../docs/status/untested.svg)　Unity 最低版本、正式签名和混淆、Android 与 iOS 真机面板、iPad 弹窗、断网重启、冷热启动、Play 测试轨安装、iOS 商店回退及真实服务端归因。请在独立测试环境验收后再上线。
+![🔴 待验证](../../docs/status/untested.svg)　Unity 最低版本、正式签名和混淆、iPad 弹窗、断网重启、冷热启动、商店回退和真实安装归因仍需按应用配置验收。
