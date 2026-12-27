@@ -1,5 +1,10 @@
 # RippleXA SDK 更新记录
 
+## Unity Lite 0.2.2 · 开发预览
+
+- 适配平台四域名部署。分享结果和归因后业务事件发往 report.ripplexa.com。配置预取、创建分享和解析归因继续使用 sdk.ripplexa.com。
+- 初始化签名保持兼容，自定义 API 源站仍同源上报。可选编译符号 RIPPLEXA_DIAGNOSTICS 用于核验分享事件回执，不记录令牌或用户标识。
+
 ## Unity Lite 0.2.1 · 开发预览
 
 - `TrackEvent` 识别服务端同一批次中针对当前事件的拒绝码，例如 `INVALID_EVENT` 和 `SCOPE_MISMATCH`。收到 HTTP 200 仍需检查逐项回执。

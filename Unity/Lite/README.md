@@ -1,14 +1,13 @@
-# RippleXA Unity Lite 0.2.1 接入指南
+# RippleXA Unity Lite 0.2.2 接入指南
 
 [返回 SDK 首页](../../README.md) · [下载源码](RippleXA.cs) · [示例脚本](Demo/SharePanelDemo.cs) · [更新记录](../../CHANGELOG.md)
 
 Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收方打开游戏后解析邀请来源。复制一个 C# 文件即可接入核心功能。示例 Prefab、Play 来源读取与业务事件可按需选用。
 
-> [!CAUTION]
-> ![🔴 已知阻塞](../../docs/status/blocked.svg) **线上 HTTPS**
-> 2026-12-25 核对时，`https://sdk.ripplexa.com` 的证书与主机名不匹配。真实请求可能返回 `network_error`。请先跑 Mock，等待平台确认修复后再做联网验收。不要改用 HTTP 或禁用证书校验。
+> [!IMPORTANT]
+> 从 0.2.1 升级时替换 RippleXA.cs 即可，原有初始化参数不变。正式 API 使用 `https://sdk.ripplexa.com`，客户端事件自动发送到 `https://report.ripplexa.com`。请放通两个 HTTPS 域名。
 >
-> ![🔴 待验证](../../docs/status/untested.svg) **真机验收**　系统面板、商店安装、深链和真实归因仍待端到端测试。发布游戏前请查看[验证记录](#验证记录)和[已知限制](#已知限制)。
+> 🔴 唤起依赖应用关联文件、包名和签名。在平台完成关联前，请勿将浏览器成功打开视为游戏唤起成功。
 
 ## 快速开始
 
@@ -44,6 +43,16 @@ public sealed class InviteButton : MonoBehaviour
 `Init` 是手动初始化，默认不发网络请求。相同参数可重复调用。需要切换游戏、包体、环境、地址或语言时请重启应用。配置不限制场景时可以直接调用上面的一行分享代码。
 
 ## 联网配置
+
+| 域名 | 用途 |
+|---|---|
+| sdk.ripplexa.com | 配置预取、分享创建、归因解析 |
+| report.ripplexa.com | 分享结果与 TrackEvent 上报 |
+| share.ripplexa.com | 分享链接与落地页 |
+| open.ripplexa.com | App Links 和 Universal Links |
+
+自定义 API 源站保留同源上报。正式接入以平台分配的主机名为准，SDK 不会根据外部链接改写带凭证的请求地址。联调时可在 Unity 脚本编译符号中加入 `RIPPLEXA_DIAGNOSTICS`，只输出分享结果的 accepted 或 duplicate 回执状态。这仅表示服务端收到事件，不能证明收件人已读。
+
 
 接入方在 Console 创建并发布落地页和分享活动，确认发送包、目标包、场景和渠道。旧配置改动后需要重新发布。SDK 读取生效版本。以下 ID 均为占位符，请替换成自己的值。
 
@@ -146,7 +155,7 @@ RippleXA.ShareWithOptions("cfg_invite", options);
 void EnableInvites()
 {
     RippleXA.AttributionReceived += OnInvite;
-    RippleXA.EnableAttribution("open.example.com", "share.example.com",
+    RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com",
         listenForLinks: true,
         readPlay: Application.platform == RuntimePlatform.Android);
 }
@@ -186,9 +195,9 @@ implementation 'com.android.installreferrer:installreferrer:2.2'
 如果已有自己的采集器，将监听和主动读取都关闭，收到对应来源时分别转交。手动模式不要求 Lite 再添加 Play 依赖。
 
 ```csharp
-RippleXA.EnableAttribution("open.example.com", "share.example.com", false, false);
+RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com", false, false);
 // 收到 Deep Link 时调用
-RippleXA.HandleIncomingLink("https://open.example.com/a/clk_demo");
+RippleXA.HandleIncomingLink("https://open.ripplexa.com/a/clk_demo");
 // 从 Play 取得安装来源时调用，传内层查询串，不传商店 URL
 RippleXA.HandlePlayReferrer("utm_source=game&rx_click_id=clk_demo");
 ```

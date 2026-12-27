@@ -11,7 +11,7 @@ using UnityEngine.Networking;
 public static class RippleXA
 {
     public enum Environment { Mock, Sandbox, Production }
-    public const string Version = "0.2.1";
+    public const string Version = "0.2.2";
     public static bool IsInitialized { get { return session != null; } }
     public static bool IsBusy { get; private set; }
 
@@ -331,15 +331,27 @@ public static class RippleXA
         else if (error != null) Debug.LogWarning("RippleXA: " + error);
     }
 
+    // Never derive the credential destination from a link, response or suffix match.
+    // Custom deployments keep events on their configured origin.
+    internal static string EventsUrl(string origin)
+    {
+        return (origin == "https://sdk.ripplexa.com" ? "https://report.ripplexa.com" : origin)
+               + "/v1/events";
+    }
+
     static void Report(Session s, Reply reply, string status)
     {
         var item = new ShareEvent { share_id = reply.share_id, ref_code = reply.ref_code, result = status };
         var body = Fill(s, new Batch { events = new[] { item } });
         // Best effort until durable queue and retry policy are agreed.
-        Post<Ack>(s.origin + "/v1/events", JsonUtility.ToJson(body), reply.event_token, (ack, error) =>
+        Post<Ack>(EventsUrl(s.origin), JsonUtility.ToJson(body), reply.event_token, (ack, error) =>
         {
             string failure = EventError(ack, item.event_id, error);
             if (failure != null) Debug.LogWarning("RippleXA: share_result " + failure);
+#if RIPPLEXA_DIAGNOSTICS
+            else Debug.Log("RippleXA: share_result " +
+                (ack.accepted != null && Array.IndexOf(ack.accepted, item.event_id) >= 0 ? "accepted" : "duplicate"));
+#endif
         });
     }
 
@@ -524,7 +536,7 @@ public static class RippleXA
         if (Blank(s.attributionToken)) { done("attribution_required"); return; }
         var e = new UserEvent {event_name=name, user_key=userKey, attribution_id=s.attributionId};
         var batch = Fill(s,new UserBatch {events=new[]{e}});
-        Post<Ack>(s.origin + "/v1/events", JsonUtility.ToJson(batch), s.attributionToken,
+        Post<Ack>(EventsUrl(s.origin), JsonUtility.ToJson(batch), s.attributionToken,
             (ack, err) => done(EventError(ack, e.event_id, err)));
     }
     public static void ClearAttribution()

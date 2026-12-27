@@ -1,12 +1,13 @@
 # RippleXA SDK
 
-将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.1 开发预览版**，支持 Android 和 iOS 构建目标。
+将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.2 开发预览版**，支持 Android 和 iOS 构建目标。
 
 [接入指南](Unity/Lite/README.md) · [单文件源码](Unity/Lite/RippleXA.cs) · [可选 Demo](Unity/Lite/Demo/) · [更新记录](CHANGELOG.md)
 
-> [!CAUTION]
-> ![🔴 已知阻塞](docs/status/blocked.svg) **线上联调**
-> 2026-12-25 核对时，`sdk.ripplexa.com` 的 HTTPS 证书与主机名不匹配。请先使用 Mock。服务恢复并验证通过后再切换到联网模式。请勿关闭证书校验。
+> [!IMPORTANT]
+> 从 0.2.1 升级时替换 RippleXA.cs 即可，原有初始化参数不变。正式 API 使用 `https://sdk.ripplexa.com`，客户端事件自动发送到 `https://report.ripplexa.com`。请放通两个 HTTPS 域名。
+>
+> 🔴 唤起依赖应用关联文件、包名和签名。在平台完成关联前，请勿将浏览器成功打开视为游戏唤起成功。
 
 ## 从 Mock 开始
 
