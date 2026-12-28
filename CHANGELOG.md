@@ -1,5 +1,9 @@
 # RippleXA SDK 更新记录
 
+## Unity Lite 0.2.3 · 开发预览
+
+- 支持显式指定可信 Scheme 或 HTTPS 回流入口，校验唯一点击标识，区分 Scheme 回流与 Play 安装。原有 HTTPS 调用保持可用。
+
 ## Unity Lite 0.2.2 · 开发预览
 
 - 适配平台四域名部署。分享结果和归因后业务事件发往 report.ripplexa.com。配置预取、创建分享和解析归因继续使用 sdk.ripplexa.com。

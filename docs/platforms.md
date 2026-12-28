@@ -4,9 +4,25 @@
 
 已验证 Unity 6000.7.1f1，其他版本需自行编译验证。安装对应平台的 Build Support。将脚本放到运行时程序集，使用 asmdef 时让调用方引用该程序集。在 Player Settings 核对 Application Identifier，切换到目标移动平台后再做联网测试。
 
+## 自定义 Scheme 回流
+
+1. 选择应用独有协议名，在 Console 游戏授权中登记，例如 `mygame`。目标包体的唤起地址填写 `mygame://share`。示例中的协议名需全部替换。
+2. Android 在实际启动 Activity 内单独增加下方过滤器。iOS 在主应用 Target 的 URL Types 注册 URL Scheme `mygame`。只使用 Scheme 时无需配置 HTTPS 域名关联。
+3. 初始化后先订阅回调，再调用 `RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com", true, true, "mygame://share");`。第四个参数用于 Google Play 采集，未集成时设为 false。
+4. 分别测试冷启动与热启动。仅信任服务端匹配结果，Scheme 可能被其他应用注册。浏览器拦截时用系统浏览器打开落地页并主动点开游戏。
+
+```xml
+<intent-filter>
+  <action android:name="android.intent.action.VIEW" />
+  <category android:name="android.intent.category.DEFAULT" />
+  <category android:name="android.intent.category.BROWSABLE" />
+  <data android:scheme="mygame" android:host="share" />
+</intent-filter>
+```
+
 ## Android
 
-系统分享使用系统选择器，不需要安装社交 SDK。归因依赖 Android App Links。在实际 Unity 启动 Activity 内添加以下过滤器，替换为已获授权并部署关联文件的域名。保留原有启动过滤器，检查最终合并的 Manifest。
+系统分享使用系统选择器，不需要安装社交 SDK。使用 HTTPS 回流时配置 Android App Links。在实际 Unity 启动 Activity 内添加以下过滤器，替换为已获授权并部署关联文件的域名。保留原有启动过滤器，检查最终合并的 Manifest。
 
 ```xml
 <intent-filter android:autoVerify="true">

@@ -31,8 +31,8 @@ Result 提供 ShareId、RefCode、CardId、ConfigVersion、Status、Error 和 Is
 |入口|使用时机|
 |---|---|
 |`AttributionReceived`|先订阅再启用，组件销毁时解绑。检查 IsMock、Status、Reason，matched 时再读 AttributionId、Conversion 和路由|
-|`EnableAttribution(openHost, shareHost, listenForLinks = true, readPlay = false)`|传主机名。自动监听处理冷、热启动。主动读取 Play 默认关闭|
-|`HandleIncomingLink(url)`|手动转交完整 HTTPS 链接，布尔值只表示是否受理|
+|`EnableAttribution(openHost, shareHost, listenForLinks = true, readPlay = false, openEndpoint = null)`|传主机名。自动监听处理冷、热启动。主动读取 Play 默认关闭。可选 openEndpoint 传可信 Scheme 或 HTTPS 入口，含路径，不含查询串或片段|
+|`HandleIncomingLink(url)`|手动转交完整 HTTPS 或显式授权的 Scheme 链接，布尔值只表示是否受理|
 |`ReadPlayReferrer()`|接入 Play 依赖后主动读取|
 |`HandlePlayReferrer(raw, clickSeconds = 0, installSeconds = 0)`|传内层查询串和可选秒级时间戳，结果通过归因事件返回|
 |`TrackEvent(name, userKey, done)`|匹配后报 identify、register 或 tutorial。回调参数为错误字符串，成功为 null|

@@ -1,4 +1,4 @@
-# RippleXA Unity Lite 0.2.2 接入指南
+# RippleXA Unity Lite 0.2.3 接入指南
 
 [返回 SDK 首页](../../README.md) · [下载源码](RippleXA.cs) · [示例脚本](Demo/SharePanelDemo.cs) · [更新记录](../../CHANGELOG.md)
 
@@ -177,7 +177,7 @@ void OnDestroy()
 }
 ```
 
-- 开启链接监听后读取一次冷启动地址并监听热启动事件。仅接收已配置 HTTPS 主机上的 `/a/{click_id}` 或 `/s/{ref_code}`，拒绝查询串、片段及额外路径。标识最长 128 位，字符集与路由参数相同。
+- 开启链接监听后读取一次冷启动地址并监听热启动事件。默认仅接收已配置 HTTPS 主机上的 `/a/{click_id}` 或 `/s/{ref_code}`，拒绝查询串、片段及额外路径。标识最长 128 位，字符集与路由参数相同。
 - 宿主仍需配置 [Android App Links](https://developer.android.com/training/app-links/add-applinks) 和 [iOS Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains)，并由域名管理方部署匹配包名与签名的关联文件。
 - 归因结果包含 `Source`、`Status`、`Reason`。匹配时还可读取 `AttributionId`、`RefCode`、`ConfigId`、`ConfigVersion`、`CardId`、`LandingPageId`、`Channel`、`Conversion`、`RouteName`、`RouteArgs`。直接打开时可能没有落地页或路由。`unmatched` 是有效业务结果，`failed` 表示调用失败，均不可自动发奖。
 - 深链的 `first_open` 依据本次启动是否生成安装标识判定。Play 安装来源按安装线索提交。SDK 不会在没有来源时伪造邀请。
@@ -201,6 +201,8 @@ RippleXA.HandleIncomingLink("https://open.ripplexa.com/a/clk_demo");
 // 从 Play 取得安装来源时调用，传内层查询串，不传商店 URL
 RippleXA.HandlePlayReferrer("utm_source=game&rx_click_id=clk_demo");
 ```
+
+自定义唤起需显式指定可信入口，例如 `RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com", true, true, "mygame://share");`。第五个参数与包体唤起地址去掉查询串后的值逐字一致，包含路径并区分尾部斜杠。仅解析唯一的 `rx_click_id`，忽略业务查询参数。Scheme 回调来源为 `scheme`，按回流处理。
 
 两个 Handle 方法返回是否接收输入。最终归因请看回调。Play 只接受唯一的 `rx_click_id`，不上传原始查询串。安装 ID、Play 处理状态和待上传请求保存在 PlayerPrefs。请评估系统备份恢复、数据授权与本地存储策略。归因事件凭证仅保存在进程内。
 

@@ -11,7 +11,7 @@ using UnityEngine.Networking;
 public static class RippleXA
 {
     public enum Environment { Mock, Sandbox, Production }
-    public const string Version = "0.2.2";
+    public const string Version = "0.2.3";
     public static bool IsInitialized { get { return session != null; } }
     public static bool IsBusy { get; private set; }
 
@@ -29,7 +29,7 @@ public static class RippleXA
         public Preview preview;
         public float previewUntil;
         public Environment environment;
-        public string openHost, shareHost, lastLink;
+        public string openHost, shareHost, lastLink, openEndpoint;
         public float lastTime;
         public bool first, coldChecked, uploading;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -417,13 +417,26 @@ public static class RippleXA
     public static event Action<Attribution> AttributionReceived;
 
     public static void EnableAttribution(string openHost, string shareHost,
-                                         bool listenForLinks = true, bool readPlay = false)
+                                         bool listenForLinks = true, bool readPlay = false, string openEndpoint = null)
     {
         var s = session;
         if (s == null) throw new InvalidOperationException("Call Init first");
         if (Uri.CheckHostName(openHost) != UriHostNameType.Dns ||
             Uri.CheckHostName(shareHost) != UriHostNameType.Dns)
             throw new ArgumentException("Expected trusted host names without paths");
+        // Pin the exact endpoint supplied by the application, never a scheme from an incoming intent.
+        if (openEndpoint != null)
+        {
+            Uri endpoint;
+            if (openEndpoint.Length > 500 || !Uri.TryCreate(openEndpoint, UriKind.Absolute, out endpoint) ||
+                !openEndpoint.Contains("://") || Blank(endpoint.Host) || endpoint.UserInfo.Length != 0 ||
+                openEndpoint.IndexOfAny(new[] { '?', '#', '\\' }) >= 0 ||
+                System.Text.RegularExpressions.Regex.IsMatch(openEndpoint, @"\s") ||
+                System.Text.RegularExpressions.Regex.IsMatch(endpoint.Scheme,
+                    @"^(http|ws|wss|ssh|sftp|ftps|itms|itms-services|facetime|geo|marketplace|chrome-extension|javascript|vbscript|data|file|intent|content|blob|about|tel|sms|mailto|market|itms-apps|ftp|chrome|android-app)$"))
+                throw new ArgumentException("Expected trusted app endpoint without query or fragment");
+        }
+        s.openEndpoint = openEndpoint;
         s.openHost = openHost;
         s.shareHost = shareHost;
         Application.deepLinkActivated -= Incoming;
@@ -451,7 +464,24 @@ public static class RippleXA
     {
         var s = session;
         Uri uri;
-        if (s == null || s.openHost == null || !Https(url, out uri) || !uri.IsDefaultPort ||
+        if (s == null || s.openHost == null || Blank(url) || url.Length > 8192) return false;
+        if (s.openEndpoint != null && url.StartsWith(s.openEndpoint + "?", StringComparison.Ordinal))
+        {
+            if (url.IndexOf('#') >= 0 || url.IndexOf('\\') >= 0) return false;
+            string click = null;
+            foreach (string pair in url.Substring(s.openEndpoint.Length + 1).Split('&'))
+            {
+                int sep = pair.IndexOf('=');
+                string key = Uri.UnescapeDataString(sep < 0 ? pair : pair.Substring(0, sep));
+                if (!key.Equals("rx_click_id", StringComparison.OrdinalIgnoreCase)) continue;
+                if (click != null || sep < 0 || key != "rx_click_id") return false;
+                click = Uri.UnescapeDataString(pair.Substring(sep + 1));
+            }
+            if (!SafeId(click) || !click.StartsWith("clk_", StringComparison.Ordinal) || click.Length <= 4) return false;
+            bool scheme = !s.openEndpoint.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+            return ReceiveLink(s, new Click { click_id = click }, "click:" + click, scheme);
+        }
+        if (!Https(url, out uri) || !uri.IsDefaultPort ||
             uri.Query.Length != 0 || uri.Fragment.Length != 0) return false;
         bool direct = uri.AbsolutePath.StartsWith("/s/", StringComparison.Ordinal);
         string prefix = direct ? "/s/" : "/a/";
@@ -461,13 +491,18 @@ public static class RippleXA
             !url.Equals("https://" + host + uri.AbsolutePath, StringComparison.OrdinalIgnoreCase)) return false;
         string id = uri.AbsolutePath.Substring(3);
         if (!SafeId(id)) return false;
-        if (url == s.lastLink && Time.realtimeSinceStartup - s.lastTime < 2) return false;
-        s.lastLink = url;
-        s.lastTime = Time.realtimeSinceStartup;
         ResolveRequest request = direct ? (ResolveRequest)new Direct { ref_code = id } : new Click { click_id = id };
+        return ReceiveLink(s, request, (direct ? "ref:" : "click:") + id, false);
+    }
+
+    static bool ReceiveLink(Session s, ResolveRequest request, string key, bool scheme)
+    {
+        if (key == s.lastLink && Time.realtimeSinceStartup - s.lastTime < 2) return false;
+        s.lastLink = key;
+        s.lastTime = Time.realtimeSinceStartup;
         Fill(s, request);
-        request.source = request.platform == "ios" ? "universal_link" : "app_link";
-        request.first_open = s.first;
+        request.source = scheme ? "scheme" : request.platform == "ios" ? "universal_link" : "app_link";
+        request.first_open = !scheme && s.first;
         Resolve(s, request);
         return true;
     }
