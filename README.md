@@ -9,7 +9,7 @@
 > [!IMPORTANT]
 > 从 0.2.1 升级时替换 RippleXA.cs 即可，原有初始化参数不变。正式 API 使用 `https://sdk.ripplexa.com`，客户端事件自动发送到 `https://report.ripplexa.com`。请放通两个 HTTPS 域名。
 >
-> 🔴 唤起依赖应用关联文件、包名和签名。在平台完成关联前，请勿将浏览器成功打开视为游戏唤起成功。
+> HTTPS 唤起需要域名关联，Scheme 需要系统注册和可信入口。请在真机核对归因回调。
 
 ## 从 Mock 开始
 
@@ -32,7 +32,7 @@
 
 |状态|范围|
 |---|---|
-|![🔴 待验证](docs/status/untested.svg)|尚未完成 Android、iOS 真机端到端验收。编辑器和构建检查结果见[验证记录](Unity/Lite/README.md#验证记录)|
+|![🔴 待验证](docs/status/untested.svg)|Android 已验证 Telegram 分享、Scheme 回流和 Play 首装。iOS 真机尚待验证。编辑器和构建检查结果见[验证记录](Unity/Lite/README.md#验证记录)|
 |![🔴 未实现](docs/status/missing.svg)|离线事件可靠补发、自动活跃统计、图片附件分享、第三方社交平台一键接入|
 |![🔴 未发布](docs/status/unreleased.svg)|Full 二进制包、独立原生 iOS / Android 安装包。本仓库目前交付 Unity Lite 源码|
 

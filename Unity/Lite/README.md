@@ -7,7 +7,7 @@ Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收�
 > [!IMPORTANT]
 > 从 0.2.1 升级时替换 RippleXA.cs 即可，原有初始化参数不变。正式 API 使用 `https://sdk.ripplexa.com`，客户端事件自动发送到 `https://report.ripplexa.com`。请放通两个 HTTPS 域名。
 >
-> 🔴 唤起依赖应用关联文件、包名和签名。在平台完成关联前，请勿将浏览器成功打开视为游戏唤起成功。
+> HTTPS 唤起需要域名关联，Scheme 需要系统注册和可信入口。请在真机核对归因回调。
 
 ## 快速开始
 
@@ -180,7 +180,7 @@ void OnDestroy()
 - 开启链接监听后读取一次冷启动地址并监听热启动事件。默认仅接收已配置 HTTPS 主机上的 `/a/{click_id}` 或 `/s/{ref_code}`，拒绝查询串、片段及额外路径。标识最长 128 位，字符集与路由参数相同。
 - 宿主仍需配置 [Android App Links](https://developer.android.com/training/app-links/add-applinks) 和 [iOS Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains)，并由域名管理方部署匹配包名与签名的关联文件。
 - 归因结果包含 `Source`、`Status`、`Reason`。匹配时还可读取 `AttributionId`、`RefCode`、`ConfigId`、`ConfigVersion`、`CardId`、`LandingPageId`、`Channel`、`Conversion`、`RouteName`、`RouteArgs`。直接打开时可能没有落地页或路由。`unmatched` 是有效业务结果，`failed` 表示调用失败，均不可自动发奖。
-- 深链的 `first_open` 依据本次启动是否生成安装标识判定。Play 安装来源按安装线索提交。SDK 不会在没有来源时伪造邀请。
+- Scheme 固定以 `first_open=false` 解析回流。HTTPS 深链的 `first_open` 依据本次启动是否生成安装标识判定。Play 安装来源按安装线索提交。SDK 不会在没有来源时伪造邀请。
 
 ### Google Play Install Referrer
 
@@ -257,13 +257,13 @@ RippleXA.TrackEvent("register", "player_01", error =>
 
 按源码使用的 [UnityWebRequest.result](https://docs.unity3d.com/2020.1/Documentation/ScriptReference/Networking.UnityWebRequest-result.html) 等 API 推算，最低版本为 Unity 2020.1。建议使用 Unity 2021.3 LTS 或更高版本进行项目验证。
 
-0.2.2 使用 Unity 6000.7.1f1 验证。Android 和 iOS 各通过 19 项 Editor 检查及 HTTPS 配置预取，包含正式域、自定义域和相似域的事件路由测试。
+0.2.3 在 Unity 6000.7.1f1 的 Android 和 iOS 目标各通过 24 项 Editor 检查和 HTTPS 配置预取。
 
 | 检查项 | 结果 |
 |---|---|
-| Android | ARM64 IL2CPP 构建、签名及安装通过。在 Android 11 真机验证系统面板、Telegram 测试消息、原始链接打开和分享事件 accepted 回执 |
+| Android | ARM64 IL2CPP 构建、签名及安装通过。在 Android 11 真机验证系统面板、Telegram 测试消息和原始链接打开 |
 | iOS | Xcode 导出、桥接文件和无签名编译通过。🔴 尚未完成签名与真机验收 |
-| 分享预览 | Telegram 显示标题、描述。🔴 测试活动的图片地址不可用，未验证图片卡片 |
-| 回流与安装 | 🔴 测试域名关联文件缺失，唤起停在浏览器。商店测试内容不可用，尚未验证 Play 安装和首次启动归因 |
+| 分享预览 | Telegram 测试群显示标题、描述和图片缩略图 |
+| 回流与安装 | Android 真机通过 Telegram 热启动和 Chrome 冷启动的 Scheme 回流验证。Google Play 内部测试安装取得真实 Referrer，三次均匹配各自分享。🔴 HTTPS 应用关联需按厂商域名另测 |
 
 ![🔴 待验证](../../docs/status/untested.svg)　Unity 最低版本、正式签名和混淆、iPad 弹窗、断网重启、冷热启动、商店回退和真实安装归因仍需按应用配置验收。

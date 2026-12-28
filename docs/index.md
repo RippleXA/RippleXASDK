@@ -22,4 +22,4 @@
 
 [API 与回调](api.md) · [数据与隐私](privacy.md) · [错误排查](../Unity/Lite/README.md#错误排查) · [验证记录](../Unity/Lite/README.md#验证记录) · [更新记录](../CHANGELOG.md)
 
-🔴 当前客户端仅识别指定 HTTPS 链接。自定义 Scheme 可能打开游戏，但不会被当前 Lite 自动识别为归因输入。
+Unity Lite 0.2.3 支持自定义 Scheme 回流。请先按 [平台配置](platforms.md) 注册并传入可信入口。
