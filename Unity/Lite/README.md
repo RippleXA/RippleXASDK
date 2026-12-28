@@ -14,7 +14,7 @@ Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收�
 ### 运行示例
 
 1. 下载 [RippleXA.cs](RippleXA.cs)，放在 `Assets/RippleXA/` 等运行时目录。不要放入 `Editor`，不要同时保留两份源码。
-2. 可选导入整个 [Demo](Demo/) 目录并保留 .meta 文件。把 [SharePanel.prefab](Demo/SharePanel.prefab) 拖入空场景，点击 Play。示例自行初始化，在已经初始化 SDK 的场景会禁用自己。
+2. 可选下载 [Demo](Demo/)，将解压后的 Demo 目录连同 .meta 文件放在源码旁。把 `SharePanel.prefab` 拖入空场景，点击 Play。示例自行初始化，在已经初始化 SDK 的场景会禁用自己。
 3. 显示 `Ready / mock` 后点击 **Share invite**，在编辑器中检查示例文案和链接。点击 **Deep Link** 或 **Referrer**，应看到对应来源和 `mock`。连续相同链接在两秒内会被去重。
 
 Mock 不请求 RippleXA 服务，不访问真实商店，也不生成有效分享或成功归因。移动设备仍会调用系统面板，请仅选择测试接收端。
@@ -54,7 +54,7 @@ public sealed class InviteButton : MonoBehaviour
 自定义 API 源站保留同源上报。正式接入以平台分配的主机名为准，SDK 不会根据外部链接改写带凭证的请求地址。联调时可在 Unity 脚本编译符号中加入 `RIPPLEXA_DIAGNOSTICS`，只输出分享结果的 accepted 或 duplicate 回执状态。这仅表示服务端收到事件，不能证明收件人已读。
 
 
-接入方在 Console 创建并发布落地页和分享活动，确认发送包、目标包、场景和渠道。旧配置改动后需要重新发布。SDK 读取生效版本。以下 ID 均为占位符，请替换成自己的值。
+接入方在 Console 创建并发布落地页和分享活动，确认发送包、目标包、场景和渠道。旧配置改动后需要重新发布。SDK 读取生效版本。请使用 Console 中的实际 ID 替换示例值。
 
 |参数|填写方式|
 |---|---|
@@ -245,13 +245,13 @@ RippleXA.TrackEvent("register", "player_01", error =>
 ## 已知限制
 
 > [!CAUTION]
-> ![🔴 未实现](../../docs/status/missing.svg) **可靠离线队列**　分享结果与业务事件暂不持久重试。失败的分享结果只记录警告。Play 安装来源有独立的暂存和恢复逻辑。
+> **重试策略**　分享结果与业务事件不会持久化重试。失败的分享结果只记录警告。Play 安装来源有独立的暂存和恢复逻辑。
 >
-> ![🔴 未实现](../../docs/status/missing.svg) **全量分析**　Lite 不自动上报无来源会话、全量活跃或 SDK 调用指标，也不提供客户端支付结算。
+> **数据范围**　Lite 不自动上报无来源会话、全量活跃或 SDK 调用指标，也不提供客户端支付结算。
 >
-> ![🔴 未实现](../../docs/status/missing.svg) **扩展分享**　目前发送文本和链接。预览中的 image_url 不会作为二进制图片附件发送。未集成第三方社交平台 SDK。
+> **分享内容**　目前发送文本和链接。预览中的 image_url 不会作为二进制图片附件发送。未集成第三方社交平台 SDK。
 >
-> ![🔴 平台限制](../../docs/status/platform.svg)　Android 系统面板无法确认最终发送结果。iOS 经 App Store 安装后没有可用的邀请线索时，Lite 无法恢复原始邀请。
+> Android 系统面板无法确认最终发送结果。iOS 经 App Store 安装后没有可用的邀请线索时，Lite 无法恢复原始邀请。
 
 ## 验证记录
 
@@ -262,8 +262,8 @@ RippleXA.TrackEvent("register", "player_01", error =>
 | 检查项 | 结果 |
 |---|---|
 | Android | ARM64 IL2CPP 构建、签名及安装通过。在 Android 11 真机验证系统面板、Telegram 测试消息和原始链接打开 |
-| iOS | Xcode 导出、桥接文件和无签名编译通过。🔴 尚未完成签名与真机验收 |
+| iOS | Xcode 导出、桥接文件和无签名编译通过。验证范围限于无签名构建，签名和真机行为需在目标应用中确认 |
 | 分享预览 | Telegram 测试群显示标题、描述和图片缩略图 |
-| 回流与安装 | Android 真机通过 Telegram 热启动和 Chrome 冷启动的 Scheme 回流验证。Google Play 内部测试安装取得真实 Referrer，三次均匹配各自分享。🔴 HTTPS 应用关联需按厂商域名另测 |
+| 回流与安装 | Android 真机通过 Telegram 热启动和 Chrome 冷启动的 Scheme 回流验证。Google Play 内部测试安装取得真实 Referrer，三次均匹配各自分享。HTTPS 应用关联需按厂商域名另测 |
 
-![🔴 待验证](../../docs/status/untested.svg)　Unity 最低版本、正式签名和混淆、iPad 弹窗、断网重启、冷热启动、商店回退和真实安装归因仍需按应用配置验收。
+Unity 最低版本、正式签名和混淆、iPad 弹窗、断网重启、冷热启动、商店回退和真实安装归因仍需按应用配置验收。

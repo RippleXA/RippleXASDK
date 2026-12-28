@@ -1,24 +1,21 @@
 # RippleXA SDK 更新记录
 
-## Unity Lite 0.2.3 · 开发预览
+## Unity Lite 0.2.3
 
 - 支持显式指定可信 Scheme 或 HTTPS 回流入口，校验唯一点击标识，区分 Scheme 回流与 Play 安装。原有 HTTPS 调用保持可用。
 
-## Unity Lite 0.2.2 · 开发预览
+## Unity Lite 0.2.2
 
 - 适配平台四域名部署。分享结果和归因后业务事件发往 report.ripplexa.com。配置预取、创建分享和解析归因继续使用 sdk.ripplexa.com。
 - 初始化签名保持兼容，自定义 API 源站仍同源上报。可选编译符号 RIPPLEXA_DIAGNOSTICS 用于核验分享事件回执，不记录令牌或用户标识。
 
-## Unity Lite 0.2.1 · 开发预览
+## Unity Lite 0.2.1
 
 - `TrackEvent` 识别服务端同一批次中针对当前事件的拒绝码，例如 `INVALID_EVENT` 和 `SCOPE_MISMATCH`。收到 HTTP 200 仍需检查逐项回执。
 - 异步 `share_result` 上报失败时记录错误码，不输出事件凭证。分享结果回调仍只描述系统面板交接。
 - 预取请求并发完成时，旧响应不再覆盖更新的缓存。分享校验失败后，在途的旧预取不能恢复已失效缓存。
 - 初始化时对语言参数执行首尾空白和 35 字节上限检查。使用 BCP 47 语言标签。
 - 可选示例加入预取、`system` 检查和场景参数，在 Mock 模式下可直接操作。
-
-> [!CAUTION]
-> ![🔴 已知阻塞](docs/status/blocked.svg)　线上 HTTPS 证书问题尚未解除。![🔴 待验证](docs/status/untested.svg)　真实分享、安装回传和归因后事件仍需真机验收。完整限制见[接入指南](Unity/Lite/README.md#已知限制)。
 
 ## Unity Lite 0.2.0 · API v1 适配
 

@@ -2,7 +2,7 @@
 
 [开发者文档](docs/index.md) · [AI 接入指引](AGENTS.md)
 
-将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.3 开发预览版**，支持 Android 和 iOS 构建目标。
+将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.3 预览版**，支持 Android 和 iOS 构建目标。
 
 [接入指南](Unity/Lite/README.md) · [单文件源码](Unity/Lite/RippleXA.cs) · [可选 Demo](Unity/Lite/Demo/) · [更新记录](CHANGELOG.md)
 
@@ -30,10 +30,13 @@
 
 ## 使用前请确认
 
-|状态|范围|
+| 能力 | 适用范围 |
 |---|---|
-|![🔴 待验证](docs/status/untested.svg)|Android 已验证 Telegram 分享、Scheme 回流和 Play 首装。iOS 真机尚待验证。编辑器和构建检查结果见[验证记录](Unity/Lite/README.md#验证记录)|
-|![🔴 未实现](docs/status/missing.svg)|离线事件可靠补发、自动活跃统计、图片附件分享、第三方社交平台一键接入|
-|![🔴 未发布](docs/status/unreleased.svg)|Full 二进制包、独立原生 iOS / Android 安装包。本仓库目前交付 Unity Lite 源码|
+| Android | 已在真机验证 Telegram 分享、Scheme 回流和 Google Play 首装归因 |
+| iOS | 已通过 Xcode 无签名编译。签名和真机行为需在目标应用验证 |
+| 分享 | 系统面板发送文本和链接，预览图片由接收平台抓取 |
+| 数据 | 采集分享归因及显式上报的业务事件。业务事件失败后由宿主决定是否重试 |
+
+[Console 接入流程](https://console.ripplexa.com/#/docs) · [平台验证记录](Unity/Lite/README.md#验证记录)
 
 联网前，请确认配置已发布、允许 `system`，并为受限活动传入正确的场景 ID。请勿把 Console 密码、API Token、Game Secret 或服务端事件密钥放入游戏。

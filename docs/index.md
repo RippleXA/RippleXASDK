@@ -1,6 +1,6 @@
 # Unity Lite 开发者指南
 
-将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，先用 Mock 验证分享按钮，再接入已发布活动。需要接收邀请时，另行配置链接与安装来源。当前版本为开发预览。
+将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，先用 Mock 验证分享按钮，再接入已发布活动。需要接收邀请时，另行配置链接与安装来源。
 
 ## 选择接入路径
 
