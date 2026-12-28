@@ -1,0 +1,32 @@
+# 平台配置与验收
+
+## Unity 工程
+
+已验证 Unity 6000.7.1f1，其他版本需自行编译验证。安装对应平台的 Build Support。将脚本放到运行时程序集，使用 asmdef 时让调用方引用该程序集。在 Player Settings 核对 Application Identifier，切换到目标移动平台后再做联网测试。
+
+## Android
+
+系统分享使用系统选择器，不需要安装社交 SDK。归因依赖 Android App Links。在实际 Unity 启动 Activity 内添加以下过滤器，替换为已获授权并部署关联文件的域名。保留原有启动过滤器，检查最终合并的 Manifest。
+
+```xml
+<intent-filter android:autoVerify="true">
+  <action android:name="android.intent.action.VIEW" />
+  <category android:name="android.intent.category.DEFAULT" />
+  <category android:name="android.intent.category.BROWSABLE" />
+  <data android:scheme="https" android:host="open.ripplexa.com" android:pathPrefix="/a/" />
+</intent-filter>
+```
+
+域名管理方需在 /.well-known/assetlinks.json 配置应用包名与实际签名证书 SHA-256。使用 Play App Signing 时核对应用签名证书。若另需直接处理分享域，单独为对应主机和 /s/ 配置过滤器及关联文件。确认 Unity 能收到 Application.absoluteURL 和 deepLinkActivated。
+
+安装来源另按 [Google Play Install Referrer](../Unity/Lite/README.md#google-play-install-referrer) 添加依赖，或转交已有采集器的结果。侧载 APK 不能验证 Play 商店首装链路。
+
+## iOS
+
+导出 Xcode 时核查 Libraries/RippleXALite.mm 已加入 UnityFramework。打开 Associated Domains 能力，加入 `applinks:open.ripplexa.com`。若需直接打开分享链接，另加实际分享主机。核对签名和描述文件包含该能力。
+
+域名管理方需提供 /.well-known/apple-app-site-association，匹配应用标识和授权路径。签名安装后从其他应用点开真实链接，分别测试应用未运行和后台运行。🔴 从 App Store 安装后没有邀请线索时无法自动恢复原邀请。
+
+## 验收顺序
+
+先查 [验证记录](../Unity/Lite/README.md#验证记录)。测试时记录平台、构建版本、ConfigVersion 和脱敏后的状态。顺序检查系统面板、接收端消息、卡片、浏览器落地页、应用打开及 matched 回调。浏览器停留时先排查域名关联和签名，应用已打开但未匹配时再查来源格式与目标包。

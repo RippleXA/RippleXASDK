@@ -1,5 +1,7 @@
 # RippleXA SDK
 
+[开发者文档](docs/index.md) · [AI 接入指引](AGENTS.md)
+
 将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.2 开发预览版**，支持 Android 和 iOS 构建目标。
 
 [接入指南](Unity/Lite/README.md) · [单文件源码](Unity/Lite/RippleXA.cs) · [可选 Demo](Unity/Lite/Demo/) · [更新记录](CHANGELOG.md)

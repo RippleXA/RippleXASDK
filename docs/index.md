@@ -1,0 +1,25 @@
+# Unity Lite 开发者指南
+
+将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，先用 Mock 验证分享按钮，再接入已发布活动。需要接收邀请时，另行配置链接与安装来源。当前版本为开发预览。
+
+## 选择接入路径
+
+|目标|从哪里开始|验收依据|
+|---|---|---|
+|只发送文本和链接|[快速开始](../Unity/Lite/README.md#快速开始) → [联网配置](../Unity/Lite/README.md#联网配置)|接收端收到可访问的真实分享链接|
+|邀请好友进房|[场景和预取](../Unity/Lite/README.md#场景和预取) → [邀请示例](examples.md)|回调匹配，游戏服务端批准入房|
+|接收已安装用户|[平台配置](platforms.md) → [接收归因](../Unity/Lite/README.md#接收归因)|冷启动、热启动均有匹配回调|
+|接收新安装用户|[Google Play Install Referrer](../Unity/Lite/README.md#google-play-install-referrer)|测试轨道首次启动匹配安装来源|
+
+## 从分享按钮到回流
+
+1. 发送包体使用自己的 Game ID 和 Ripple ID 初始化。Config ID 选定已发布活动，限定场景时同时传 Scenario ID。
+2. 发送方创建分享，系统面板发送文案和链接。社交平台自行抓取分享页 OG 信息，卡片图片不作为附件发送。
+3. 好友点击链接后进入落地页或打开应用。接收包体按自己的 Ripple ID 初始化，向服务端解析有效来源。
+4. 游戏根据归因回调执行授权检查。新注册、完成教程等事件只在对应业务发生时上报。
+
+## 开发参考
+
+[API 与回调](api.md) · [数据与隐私](privacy.md) · [错误排查](../Unity/Lite/README.md#错误排查) · [验证记录](../Unity/Lite/README.md#验证记录) · [更新记录](../CHANGELOG.md)
+
+🔴 当前客户端仅识别指定 HTTPS 链接。自定义 Scheme 可能打开游戏，但不会被当前 Lite 自动识别为归因输入。
