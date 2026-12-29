@@ -13,17 +13,26 @@ Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收�
 
 接入前请阅读 [SDK 使用许可](../../LICENSE.md) 与 [数据与隐私](../../docs/privacy.md)。遇到问题可按 [错误排查](README.md#错误排查) 自检。
 
-### 运行示例
+### 1. 取得当前包体的接入代码
 
-1. 下载 [RippleXA.cs](RippleXA.cs)，放在 `Assets/RippleXA/` 等运行时目录。不要放入 `Editor`，不要同时保留两份源码。
-2. 可选下载 [Demo](Demo/)，将解压后的 Demo 目录连同 .meta 文件放在源码旁。把 `SharePanel.prefab` 拖入空场景，点击 Play。示例自行初始化，在已经初始化 SDK 的场景会禁用自己。
-3. 显示 `Ready / mock` 后点击 **Share invite**，在编辑器中检查示例文案和链接。点击 **Deep Link** 或 **Referrer**，应看到对应来源和 `mock`。连续相同链接在两秒内会被去重。
+首次接入直接连接正式服务。请使用自己的测试活动和测试收件人。单击分享会创建真实邀请。
 
-Mock 不请求 RippleXA 服务，不访问真实商店，也不生成有效分享或成功归因。移动设备仍会调用系统面板，请仅选择测试接收端。
+1. 在 Console 启用游戏，登记发送包体，创建分享卡片并发布落地页。创建分享活动，关联这张卡片、落地页和发送包体，发布活动。
+2. 打开 [首次接入](https://console.ripplexa.com/#/dev/quickstart)，选择游戏、当前安装包、已发布活动和适用场景。点击「验证配置」，确认返回的版本和卡片标题正确。预取不创建分享。
+3. 点击「复制代码」获取已填好参数的脚本。专属部署请使用自己的 Console 和分配的 SDK 源站。
 
-### 接到自己的分享按钮
+| 脚本中的值 | 在 Console 哪里找 | 怎么填 |
+| --- | --- | --- |
+| `GAME_ID` | 首次接入 → 游戏 · Game ID | `Init` 的第一个参数。填写游戏 ID，不填游戏名称或密钥 |
+| `RIPPLE_ID` | 首次接入 → 移动包体 · Ripple ID | `Init` 的第二个参数。填写当前运行游戏的**发送包体 ID**。Android 和 iOS 分别选择。包名、Bundle ID、商店 ID 都不能代替它 |
+| `CONFIG_ID` | 首次接入 → 活动 · Config ID | 填写已关联该发送包体的已发布活动 ID，不填分享卡片或落地页的 ID |
+| `ScenarioId` | 首次接入 → 场景 | 不限场景时留空。有限制时选中实际场景，复制的代码会自动传入它 |
 
-跳过 Demo 时，将下面的代码保存为 `InviteButton.cs`。挂到启动时可用的对象，将 Unity Button 的 On Click 绑定到 `InviteButton.ShareInvite`。所有公开方法都在 Unity 主线程调用。
+### 2. 在 Unity 绑定分享按钮
+
+下载 [RippleXA.cs](RippleXA.cs)，放到 `Assets/RippleXA/`。切换构建目标到 Android 或 iOS。核对实际安装包的 `Application.identifier` 与 Console 登记的 Android 包名或 iOS Bundle ID 完全一致。两个平台分别生成脚本，按构建目标使用对应配置，同一工程只保留一个 `InviteButton` 类。
+
+优先使用 Console 生成的脚本。手动接入时，把下方三个大写占位符替换成上表的真实值，按活动填写场景。将脚本保存为 `Assets/InviteButton.cs`。
 
 ```csharp
 using UnityEngine;
@@ -32,17 +41,30 @@ public sealed class InviteButton : MonoBehaviour
 {
     void Awake()
     {
-        RippleXA.Init("g_demo", "p_demo", RippleXA.Environment.Mock);
+        RippleXA.Init(
+            "GAME_ID",     // 游戏 ID
+            "RIPPLE_ID",   // 当前发送包体的 Ripple ID
+            RippleXA.Environment.Production,
+            "https://sdk.ripplexa.com");
     }
 
     public void ShareInvite()
     {
-        RippleXA.Share("cfg_invite");
+        if (RippleXA.IsBusy) return;
+        RippleXA.ShareWithOptions("CONFIG_ID",
+            new RippleXA.ShareOptions { ScenarioId = "" },
+            result => Debug.Log(result.Error ?? result.Status));
     }
 }
 ```
 
-`Init` 是手动初始化，默认不发网络请求。相同参数可重复调用。需要切换游戏、包体、环境、地址或语言时请重启应用。配置不限制场景时可以直接调用上面的一行分享代码。
+把脚本挂到首场景中已启用的 GameObject。在分享按钮的 **On Click()** 点 **+**，拖入该对象，选择 **InviteButton → ShareInvite()**。若项目已在其他地方调用 `Init`，只保留一处初始化。不限场景且不需要回调时，按钮方法里只需调用 `RippleXA.Share("CONFIG_ID");`。
+
+### 3. 验证首次真实分享
+
+`Init` 只初始化本地状态。请在真机点击分享，选择测试会话并发送，确认收件人能从新链接打开正确的落地页。编辑器只显示预览框，不能代替真机验收。若没有弹出面板，先看 Unity 日志的错误码，再按 [错误排查](README.md#错误排查) 核对发布版本、发送包体和场景。
+
+**可选的离线演示**　没有联网需求时才使用 [Demo](Demo/)。保留 .meta 文件，在空场景中运行 SharePanel.prefab。它自行初始化 Mock，不能与正式脚本同时运行，也不会生成有效邀请。
 
 ## 联网配置
 
@@ -67,17 +89,7 @@ public sealed class InviteButton : MonoBehaviour
 |`locale`|可选的 BCP 47 语言标签，最长 35 字节。默认读取当前 UI 语言，无法获取时使用 `und`|
 |`scenarioId`|仅在活动限定场景时必填，最多 64 字节。必须与已发布的场景列表一致|
 
-在面向真实服务的构建中，将前面 `Awake` 里的初始化调用替换为类似以下的代码。沙箱地址示例使用保留域名，不能直接联网。
-
-```csharp
-#if UNITY_ANDROID
-RippleXA.Init("g_demo", "p_android", RippleXA.Environment.Sandbox,
-    "https://sandbox.example.com", "zh-CN");
-#elif UNITY_IOS
-RippleXA.Init("g_demo", "p_ios", RippleXA.Environment.Sandbox,
-    "https://sandbox.example.com", "zh-CN");
-#endif
-```
+快速开始已经使用正式源站。只有在平台另行提供沙箱环境时，才改用 `RippleXA.Environment.Sandbox` 及配套的源站和 ID。
 
 - Editor 联调前切换到 Android 或 iOS 构建目标。`Application.identifier` 必须与后台登记的应用包名一致，`Application.version` 对应应用版本。平台、SDK 版本和安装标识由 Lite 填充。
 - 环境枚举不自动选择域名。分别配置测试与生产地址，避免将测试数据写入正式环境。真实请求失败不会降级为 Mock。
@@ -85,10 +97,10 @@ RippleXA.Init("g_demo", "p_ios", RippleXA.Environment.Sandbox,
 
 ## 场景和预取
 
-需要展示分享文案、验证已发布版本或限定场景时，可用以下两个方法替换 `InviteButton` 内的分享方法。预取是可选步骤。直接分享时使用相同的场景 ID 即可。
+需要展示分享文案、验证已发布版本或限定场景时，可用以下两个方法替换 `InviteButton` 内的分享方法，将 `CONFIG_ID` 和 `scn_invite` 换成实际活动和场景 ID。预取是可选步骤。直接分享时使用相同的场景 ID 即可。
 
 ```csharp
-const string Config = "cfg_invite";
+const string Config = "CONFIG_ID";
 const string Scenario = "scn_invite";
 
 void Start()
@@ -128,7 +140,7 @@ var options = new RippleXA.ShareOptions
         { "room", "A12" }
     }
 };
-RippleXA.ShareWithOptions("cfg_invite", options);
+RippleXA.ShareWithOptions("CONFIG_ID", options);
 ```
 
 `UserKey` 可省略，仅传经授权的业务匿名标识，最多 128 字节。路由参数最多 10 对，键和值各限 1–128 个 ASCII 字母、数字、下划线或短横线。不要传联系方式、凭证或任意跳转地址。接收方必须再校验目标和用户权限。

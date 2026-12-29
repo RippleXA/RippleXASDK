@@ -15,10 +15,12 @@ Preview 可读取 config_version、card.title、card.desc、card.share_copy 和 
 
 ## 发送与回调
 
+将 `CONFIG_ID` 替换为当前发送包体关联的已发布分享活动 ID。限定场景的活动请使用 ShareWithOptions 并传入对应场景 ID。
+
 `Share(configId, onResult = null)` 适用于不限定场景的活动。`ShareWithOptions(configId, options, onResult = null)` 可传 ScenarioId、UserKey、RouteArgs。控件可根据 IsBusy 防止重复点击。
 
 ```csharp
-RippleXA.Share("cfg_invite", result =>
+RippleXA.Share("CONFIG_ID", result =>
 {
     if (result.IsMock) return;
     if (result.Status == "failed") Debug.LogWarning(result.Error);

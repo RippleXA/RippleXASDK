@@ -8,20 +8,20 @@
 
 将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.4 预览版**，支持 Android 和 iOS 构建目标。
 
-[接入指南](Unity/Lite/README.md) · [单文件源码](Unity/Lite/RippleXA.cs) · [可选 Demo](Unity/Lite/Demo/) · [更新记录](CHANGELOG.md)
+[接入指南](Unity/Lite/README.md) · [单文件源码](Unity/Lite/RippleXA.cs) · [离线 Demo](Unity/Lite/Demo/) · [更新记录](CHANGELOG.md)
 
 > [!IMPORTANT]
 > 从 0.2.1 升级时替换 RippleXA.cs 即可，原有初始化参数不变。正式 API 使用 `https://sdk.ripplexa.com`，客户端事件自动发送到 `https://report.ripplexa.com`。请放通两个 HTTPS 域名。
 >
 > HTTPS 唤起需要域名关联，Scheme 需要系统注册和可信入口。请在真机核对归因回调。
 
-## 从 Mock 开始
+## 快速开始
 
-1. 将 [RippleXA.cs](Unity/Lite/RippleXA.cs) 复制到项目的 `Assets` 运行时目录，避开 `Editor`。
-2. 在启动脚本的 `Awake` 中调用一次 `RippleXA.Init("g_demo", "p_demo", RippleXA.Environment.Mock);`。
-3. 在分享按钮的点击回调中调用 `RippleXA.Share("cfg_invite");`。
+1. 在 [Console 首次接入](https://console.ripplexa.com/#/dev/quickstart) 选择已启用游戏的 Game ID、当前发送包体的 Ripple ID 和已发布活动的 Config ID。若活动限制场景，请选中场景。点击「验证配置」后核对版本和标题。
+2. 将 [RippleXA.cs](Unity/Lite/RippleXA.cs) 放入 Unity 的 `Assets` 运行时目录。复制 Console 生成的正式环境代码，保存为 `Assets/InviteButton.cs`。专属部署使用自己的 Console。
+3. 把脚本挂到启动对象，绑定按钮的 On Click() 到 `InviteButton.ShareInvite`。在真机发给测试收件人，确认链接能打开落地页。
 
-也可以单独导入 [Demo](Unity/Lite/Demo/)，保留 .meta 文件，将 SharePanel.prefab 拖入空场景。Demo 自带初始化，不要同时运行两套启动代码。Editor 弹出预览框，移动设备可打开真实系统面板，分享内容使用示例链接。
+[查看参数来源、完整脚本和验收步骤](Unity/Lite/README.md#快速开始)。可选 Demo 只用于离线演示，无需导入。
 
 ## 选择接入方式
 

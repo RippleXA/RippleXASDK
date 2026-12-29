@@ -2,7 +2,7 @@
 
 ## 普通分享
 
-把 [快速开始](../Unity/Lite/README.md#快速开始) 的 InviteButton 挂到启动对象。正式环境按 [联网配置](../Unity/Lite/README.md#联网配置) 初始化。活动未限定场景时按钮调用 `RippleXA.Share("cfg_invite")` 即可。
+把 [快速开始](../Unity/Lite/README.md#快速开始) 的 InviteButton 挂到启动对象。将 `CONFIG_ID` 替换为已发布活动的 Config ID。活动未限定场景时按钮调用 `RippleXA.Share("CONFIG_ID")` 即可。
 
 ## 组队邀请
 
@@ -18,7 +18,7 @@ public void InviteRoom()
             { "room", "A12" }
         }
     };
-    RippleXA.ShareWithOptions("cfg_invite", options, r => Debug.Log(r.Status));
+    RippleXA.ShareWithOptions("CONFIG_ID", options, r => Debug.Log(r.Status));
 }
 ```
 

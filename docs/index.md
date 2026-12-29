@@ -4,7 +4,7 @@
 
 供 RippleXA 客户和受托开发者集成、修改并随游戏商用分发。禁止单独转售或分发 SDK。
 
-将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，先用 Mock 验证分享按钮，再接入已发布活动。需要接收邀请时，另行配置链接与安装来源。
+将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，从 [首次接入](https://console.ripplexa.com/#/dev/quickstart) 复制当前发送包体和已发布活动的正式环境代码，直接验证真实分享。需要接收邀请时，另行配置链接与安装来源。
 
 ## 选择接入路径
 
