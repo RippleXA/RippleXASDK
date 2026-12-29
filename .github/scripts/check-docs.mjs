@@ -5,6 +5,10 @@ const read = p => readFileSync(p,"utf8");
 const source = read("Unity/Lite/RippleXA.cs");
 const version = source.match(/const string Version = "(\d+\.\d+\.\d+)"/)[1];
 const root="Unity/Lite/";
+for (const file of ["CHANGELOG.md","docs/validation.md"]) {
+  const firstRelease=read(root+file).match(/^## Unity Lite (\d+\.\d+\.\d+)$/m)?.[1];
+  assert.equal(firstRelease,version,file+" must document the current runtime first");
+}
 const tag=process.env.GITHUB_REF_TYPE==="tag" ? process.env.GITHUB_REF_NAME : "";
 if(tag.startsWith("unity-lite-")) assert.equal(tag,"unity-lite-v"+version);
 const markdown=dir=>readdirSync(dir).filter(n=>n.endsWith(".md")).map(n=>dir+"/"+n);

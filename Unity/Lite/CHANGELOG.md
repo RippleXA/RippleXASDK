@@ -2,18 +2,26 @@
 
 ## Unity Lite 0.2.4
 
-- 增加回流、Play 首装和双机验收示例，补充回调字段说明。仅文档更新。
+### 运行时与示例
 
-- 快速开始默认使用正式环境，补充游戏、发送包体、活动与场景的取值位置和真机验收步骤。SDK 源码未变。
+- 默认预取检查活动是否支持系统分享。旧活动不兼容时返回 `system_share_disabled`，处理方法见 [错误排查](docs/troubleshooting.md)。显式传入渠道的诊断预取仍按指定渠道执行。
+- 简化示例面板的分享调用。分享方式和请求次数保持不变。
 
-- 默认预取自动检查活动兼容性。旧活动不兼容时返回 `system_share_disabled`，处理方法见接入指南的错误排查。显式指定预取参数的诊断用法保持兼容。
-- 简化 Demo 和接入示例。分享方式和请求次数保持不变。
+### 发布后文档修订
+
+- 快速开始改用正式环境，说明游戏、发送包体、活动和场景的取值位置。
+- 补充回流、Google Play 首装和双机验收示例，区分 [本版检查和历史真机记录](docs/validation.md)。
+- 明确 [受邀内测团队的使用范围](LICENSE.md)。以上修订沿用 0.2.4 运行时。
 
 ## Unity Lite 0.2.3
 
-- 文档更新：明确 [使用许可](LICENSE.md)、[数据与隐私](docs/privacy.md)，补充 [排查步骤](docs/troubleshooting.md) 和 iPhone 真机验证范围。运行时源码不变。
+### 运行时
 
 - 支持显式指定可信 Scheme 或 HTTPS 回流入口，校验唯一点击标识，区分 Scheme 回流与 Play 安装。原有 HTTPS 调用保持可用。
+
+### 发布后文档修订
+
+- 明确 [使用许可](LICENSE.md)、[数据与隐私](docs/privacy.md)，补充 [排查步骤](docs/troubleshooting.md) 和 iPhone 真机验证范围。
 
 ## Unity Lite 0.2.2
 

@@ -54,6 +54,8 @@ public static void CheckInvite(string configId, string scenarioId)
 
 ## 6. 联系支持
 
+请在发放账号或内测邀请的原沟通渠道联系 RippleXA 项目对接人，由对接人协助安排技术支持。
+
 记录带时区的时间、发送和接收平台、应用与 SDK 版本、Config ID、发布版本、场景、最后成功步骤、错误码及可见的请求 ID。通过双方约定的私密支持渠道提供必要的 ShareId 或 Click ID，或先提供摘要。请勿粘贴完整邀请链接、Referrer、用户标识、Cookie、密钥和原始日志。录屏时移除联系人和通知。
 
 ## 常见错误码

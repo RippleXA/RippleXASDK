@@ -4,6 +4,8 @@
 
 Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收方打开游戏后解析邀请来源。复制一个 C# 文件即可接入核心功能。示例 Prefab、Play 来源读取与业务事件可按需选用。
 
+**Unity Lite 内测**　受邀内测团队及其指定开发者可在约定项目内集成、修改和内部测试。正式生产使用及商业发行须另获授权。详见 [使用许可](LICENSE.md)。
+
 > [!IMPORTANT]
 > 从 0.2.1 升级时替换 RippleXA.cs 即可，原有初始化参数不变。正式 API 使用 `https://sdk.ripplexa.com`，客户端事件自动发送到 `https://report.ripplexa.com`。请放通两个 HTTPS 域名。
 >
