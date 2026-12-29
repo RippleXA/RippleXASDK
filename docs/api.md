@@ -9,7 +9,9 @@
 |`Init(gameId, rippleId, environment, apiOrigin = null, locale = null)`|手动初始化。Mock 可省略源站。Sandbox 和 Production 要求显式 HTTPS 地址。初始化后用 IsInitialized 检查状态|
 |`Prefetch(configId, done, scenarioId = "", channel = "", refresh = false)`|done 接收 Preview 和错误字符串。先检查错误，refresh 为 true 时主动刷新。不会创建分享|
 
-Preview 可读取 config_version、channels、card.title、card.desc、card.share_copy 和 card.image_url。预取成功后仍应检查渠道和分享回调。
+Preview 可读取 config_version、channels、card.title、card.desc、card.share_copy 和 card.image_url。从 0.2.4 起，省略 channel 或传空字符串时，预取会自动检查系统分享。活动仅允许其他渠道时返回 `system_share_disabled`。仍需检查分享回调，分享可以独立调用，无需先预取。
+
+高级诊断时可以传 `channel: "whatsapp"` 查询活动是否允许该渠道。此参数仅作用于本次预取。Lite 创建分享时固定传 `system`，由玩家在系统面板选择目标应用。渠道值不能证明玩家选择了哪个应用或已发送消息。
 
 ## 发送与回调
 

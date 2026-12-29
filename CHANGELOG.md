@@ -1,5 +1,10 @@
 # RippleXA SDK 更新记录
 
+## Unity Lite 0.2.4
+
+- 默认预取自动检查系统分享。仅允许其他渠道时返回 `system_share_disabled`，请更新原先依赖空渠道查询的诊断逻辑。显式传入渠道仍可单独验证权限。
+- 简化 Demo 和接入示例。分享方式和请求次数保持不变。
+
 ## Unity Lite 0.2.3
 
 - 文档更新：明确 [使用许可](LICENSE.md)、[数据与隐私](docs/privacy.md)，补充 [排查步骤](Unity/Lite/README.md#错误排查) 和 iPhone 真机验证范围。运行时源码不变。

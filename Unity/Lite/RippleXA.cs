@@ -11,7 +11,8 @@ using UnityEngine.Networking;
 public static class RippleXA
 {
     public enum Environment { Mock, Sandbox, Production }
-    public const string Version = "0.2.3";
+    public const string Version = "0.2.4";
+    const string SystemChannel = "system";
     public static bool IsInitialized { get { return session != null; } }
     public static bool IsBusy { get; private set; }
 
@@ -117,7 +118,7 @@ public static class RippleXA
     }
     [Serializable] sealed class Create : Context
     {
-        public string config_id, share_id, occurred_at, scenario_id, user_key, channel = "system";
+        public string config_id, share_id, occurred_at, scenario_id, user_key, channel = SystemChannel;
     }
     [Serializable] public sealed class Card { public string share_copy = "", title = "", desc = "", image_url = ""; }
     [Serializable] public class Preview
@@ -202,7 +203,7 @@ public static class RippleXA
         if (s.environment == Environment.Mock)
         {
             done(new Preview { config_id=configId, config_version="mock", card_id="demo", locale=s.locale,
-                channels=new[]{"system"}, card=new Card {title="Summit", share_copy="[RippleXA Demo] 一起组队吧！"} },null);
+                channels=new[]{SystemChannel}, card=new Card {title="Summit", share_copy="[RippleXA Demo] 一起组队吧！"} },null);
             return;
         }
         Post<Preview>(s.origin + "/v1/configs/resolve",json,null,(value,error) => {
@@ -210,6 +211,9 @@ public static class RippleXA
             if (error != null || value == null || value.config_id != configId || Blank(value.config_version) ||
                 Blank(value.card_id) || value.card == null || value.channels == null || value.channels.Length == 0)
             { done(null,error ?? "invalid_preview"); return; }
+            // Default previews must be usable by Share. Explicit channels are diagnostic only.
+            if (string.IsNullOrEmpty(channel) && Array.IndexOf(value.channels, SystemChannel) < 0)
+            { done(null,"system_share_disabled"); return; }
             // A slower response must not replace a newer preview or revive an invalidated entry.
             if (generation == s.previewGeneration)
             {
@@ -300,7 +304,7 @@ public static class RippleXA
             // MOCK-ONLY: never call production or issue a real attribution link.
             string code = Id("mock_");
             ready(new Reply { config_id = configId, share_id = req.share_id, ref_code = code,
-                config_version = "mock", card_id = "demo", channels = new[] { "system" }, event_token = "mock",
+                config_version = "mock", card_id = "demo", channels = new[] { SystemChannel }, event_token = "mock",
                 expires_at = DateTime.UtcNow.AddHours(1).ToString("o"),
                 card = new Card { share_copy = "[RippleXA Demo] 一起组队吧！" },
                 share_url = "https://share.example.com/s/" + code }, null);
@@ -317,7 +321,7 @@ public static class RippleXA
         return r != null && req.share_id == r.share_id && req.config_id == r.config_id &&
             !Blank(r.config_version) && !Blank(r.ref_code) && !Blank(r.card_id) && r.card != null &&
             !Blank(r.event_token) && r.event_token.IndexOfAny(new[] {'\r','\n'}) < 0 &&
-            r.channels != null && Array.IndexOf(r.channels, "system") >= 0 &&
+            r.channels != null && Array.IndexOf(r.channels, SystemChannel) >= 0 &&
             Https(r.share_url, out link) &&
             DateTimeOffset.TryParse(r.expires_at, CultureInfo.InvariantCulture, DateTimeStyles.None, out expiry) &&
             expiry > DateTimeOffset.UtcNow;

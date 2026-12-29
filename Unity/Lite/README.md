@@ -1,4 +1,4 @@
-# RippleXA Unity Lite 0.2.3 接入指南
+# RippleXA Unity Lite 0.2.4 接入指南
 
 [返回 SDK 首页](../../README.md) · [下载源码](RippleXA.cs) · [示例脚本](Demo/SharePanelDemo.cs) · [更新记录](../../CHANGELOG.md)
 
@@ -66,7 +66,7 @@ public sealed class InviteButton : MonoBehaviour
 |`apiOrigin`|平台确认可用的 HTTPS 源站，不带 API 路径、查询串、片段或凭证。Sandbox 和 Production 均须显式指定|
 |`locale`|可选的 BCP 47 语言标签，最长 35 字节。默认读取当前 UI 语言，无法获取时使用 `und`|
 |`scenarioId`|仅在活动限定场景时必填，最多 64 字节。必须与已发布的场景列表一致|
-|`channel`|系统面板固定使用 `system`。请在活动允许渠道中加入该值，不能以 Facebook 等目标渠道代替|
+|系统分享|新活动默认启用。玩家从系统面板选择应用，无需逐个配置 WhatsApp 等渠道|
 
 在面向真实服务的构建中，将前面 `Awake` 里的初始化调用替换为类似以下的代码。沙箱地址示例使用保留域名，不能直接联网。
 
@@ -97,11 +97,6 @@ void Start()
     RippleXA.Prefetch(Config, (preview, error) =>
     {
         if (error != null) { Debug.LogWarning(error); return; }
-        if (System.Array.IndexOf(preview.channels, "system") < 0)
-        {
-            Debug.LogWarning("当前活动未允许 system");
-            return;
-        }
         Debug.Log(preview.card.title + " / " + preview.config_version);
     }, scenarioId: Scenario);
 }
@@ -116,7 +111,7 @@ public void ShareInvite()
 }
 ```
 
-- `Prefetch` 返回卡片、版本字符串、语言、渠道和缓存时长。省略 channel 可查看允许列表，传 `channel: "system"` 可验证指定渠道。预取不会生成分享链接，也不上传安装 ID。
+- `Prefetch` 返回卡片、版本字符串、语言、渠道和缓存时长。默认自动检查系统分享，接入方只需处理回调错误。预取不会生成分享链接，也不上传安装 ID。
 - 仅缓存最近一组完整请求参数对应的预览，最长 300 秒。需要立即检查新版本时传 `refresh: true`。回调在 Mock 和缓存命中时可能同步执行。示例仅打印诊断信息，实际界面可以根据结果决定是否启用按钮。
 - 每次点击都会请求新的分享链接，以创建分享返回的版本为准。可从 `Result` 读取 `ShareId`、`RefCode`、`ConfigVersion`、`CardId`、`Status`、`Error`、`IsMock`。不要把分享回调作为发奖依据。
 
@@ -236,7 +231,7 @@ RippleXA.TrackEvent("register", "player_01", error =>
 
 ### 1. 配置验证按钮不可用或预取失败
 
-在 Console 的「首次接入」依次选游戏、发送包体、活动和场景。游戏须启用，主落地页和活动须发布，渠道须包含 `system`。核对最终 APK 或 iOS 主应用的标识，尤其注意 CI、渠道脚本和构建变体。Android 和 iOS 即使同名也要分别用自己的 Ripple ID。
+在 Console 的「首次接入」依次选游戏、发送包体、活动和场景。游戏须启用，主落地页和活动须发布，活动须启用系统分享。核对最终 APK 或 iOS 主应用的标识，尤其注意 CI、渠道脚本和构建变体。Android 和 iOS 即使同名也要分别用自己的 Ripple ID。
 
 在移动平台构建目标下，初始化后调用下面的方法。configId 使用活动 ID，未限定场景时 scenarioId 传空字符串。它只刷新预取，不创建分享。
 
@@ -248,13 +243,12 @@ public static void CheckInvite(string configId, string scenarioId)
             UnityEngine.Debug.LogWarning("Preview failed " + (error ?? "empty"));
             return;
         }
-        UnityEngine.Debug.Log("Preview " + p.config_version +
-            " system=" + (System.Array.IndexOf(p.channels, "system") >= 0));
+        UnityEngine.Debug.Log("Preview " + p.config_version);
     }, scenarioId: scenarioId, refresh: true);
 }
 ```
 
-返回 mock 时检查初始化环境。控制台和客户端应返回相同的发布版本且 system=True。Console 成功而手机失败时，先核对两者使用的部署环境、设备 DNS、HTTPS 证书和网络，再检查最终包名。专属环境须确认 Console 预取代理和 SDK API 指向同一后端，自定义源站还须接收同源事件。不要向客户端提供 Game Secret。
+返回 mock 时检查初始化环境。控制台和客户端应返回相同的发布版本。Console 成功而手机失败时，先核对两者使用的部署环境、设备 DNS、HTTPS 证书和网络，再检查最终包名。专属环境须确认 Console 预取代理和 SDK API 指向同一后端，自定义源站还须接收同源事件。不要向客户端提供 Game Secret。
 
 ### 2. 面板没出现、收件人没看到卡片
 
@@ -295,7 +289,8 @@ public static void CheckInvite(string configId, string scenarioId)
 |---|---|
 |`select_mobile_target`|在 Unity 切换到 Android 或 iOS 构建目标|
 |`invalid_config`、`invalid_options`|检查 ID、场景、参数个数、字符和长度。服务端仍会校验白名单|
-|`NOT_ALLOWED`|核对包体、场景和已发布渠道。先不传 channel 预取，再确认 channels 包含 system|
+|`NOT_ALLOWED`|核对发送包体、场景及已发布的系统分享设置|
+|`system_share_disabled`|在活动中启用系统分享并重新发布，然后刷新预取|
 |`CONFIG_NOT_RELEASED`|先发布落地页，再发布活动配置。强制刷新预览核对版本|
 |`invalid_preview`、`invalid_response`|检查代理有无返回 HTML、是否连到正确 API、SDK 和服务端响应字段是否匹配|
 |`busy`、`panel_unavailable`|避免重复点击。检查当前 Activity 或 iOS 展示控制器和桥接文件|

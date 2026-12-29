@@ -26,4 +26,4 @@
 
 [API 与回调](api.md) · [数据与隐私](privacy.md) · [错误排查](../Unity/Lite/README.md#错误排查) · [验证记录](../Unity/Lite/README.md#验证记录) · [更新记录](../CHANGELOG.md)
 
-Unity Lite 0.2.3 支持自定义 Scheme 回流。请先按 [平台配置](platforms.md) 注册并传入可信入口。
+Unity Lite 0.2.4 支持自定义 Scheme 回流。请先按 [平台配置](platforms.md) 注册并传入可信入口。

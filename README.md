@@ -6,7 +6,7 @@
 
 [开发者文档](docs/index.md) · [AI 接入指引](AGENTS.md)
 
-将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.3 预览版**，支持 Android 和 iOS 构建目标。
+将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.4 预览版**，支持 Android 和 iOS 构建目标。
 
 [接入指南](Unity/Lite/README.md) · [单文件源码](Unity/Lite/RippleXA.cs) · [可选 Demo](Unity/Lite/Demo/) · [更新记录](CHANGELOG.md)
 
@@ -43,4 +43,4 @@
 
 [Console 接入流程](https://console.ripplexa.com/#/docs) · [平台验证记录](Unity/Lite/README.md#验证记录)
 
-联网前，请确认配置已发布、允许 `system`，并为受限活动传入正确的场景 ID。请勿把 Console 密码、API Token、Game Secret 或服务端事件密钥放入游戏。
+联网前，请确认配置已发布、已启用系统分享，并为受限活动传入正确的场景 ID。请勿把 Console 密码、API Token、Game Secret 或服务端事件密钥放入游戏。

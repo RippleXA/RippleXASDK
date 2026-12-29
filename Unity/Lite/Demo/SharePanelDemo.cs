@@ -22,9 +22,8 @@ public sealed class SharePanelDemo : MonoBehaviour
         RippleXA.EnableAttribution("open.example.com", "share.example.com");
         RippleXA.Prefetch(configId, (preview, error) =>
         {
-            canShare = error == null && preview?.channels != null &&
-                System.Array.IndexOf(preview.channels, "system") >= 0;
-            status = error ?? (canShare ? "Ready / " + preview.config_version : "system unavailable");
+            canShare = error == null && preview != null;
+            status = error ?? (canShare ? "Ready / " + preview.config_version : "Preview unavailable");
         }, scenarioId);
     }
 
