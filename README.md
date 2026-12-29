@@ -17,6 +17,8 @@
 
 ## 快速开始
 
+还没有活动？先看[从创建游戏到发布活动](https://console.ripplexa.com/#/docs?topic=integration)。已能分享？继续验证 [已安装回流](docs/platforms.md)、[Google Play 首装](docs/play.md) 或 [双机验收](docs/qa.md)。
+
 1. 在 [Console 首次接入](https://console.ripplexa.com/#/dev/quickstart) 选择已启用游戏的 Game ID、当前发送包体的 Ripple ID 和已发布活动的 Config ID。若活动限制场景，请选中场景。点击「验证配置」后核对版本和标题。
 2. 将 [RippleXA.cs](Unity/Lite/RippleXA.cs) 放入 Unity 的 `Assets` 运行时目录。复制 Console 生成的正式环境代码，保存为 `Assets/InviteButton.cs`。专属部署使用自己的 Console。
 3. 把脚本挂到启动对象，绑定按钮的 On Click() 到 `InviteButton.ShareInvite`。在真机发给测试收件人，确认链接能打开落地页。

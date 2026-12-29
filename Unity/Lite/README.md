@@ -13,6 +13,10 @@ Lite 将分享文案和链接交给 Android 或 iOS 系统面板，并在接收�
 
 接入前请阅读 [SDK 使用许可](../../LICENSE.md) 与 [数据与隐私](../../docs/privacy.md)。遇到问题可按 [错误排查](README.md#错误排查) 自检。
 
+还没有已发布活动？先看[从创建游戏到发布活动](https://console.ripplexa.com/#/docs?topic=integration)。已有活动只想发送邀请时，完成本页即可，无需添加 Play 依赖或注册回流地址。
+
+初始化会创建或读取本地安装标识。如果游戏要求先获得授权，请将下方 Awake 中的初始化移到授权成功后，在此之前禁用分享按钮。
+
 ### 1. 取得当前包体的接入代码
 
 首次接入直接连接正式服务。请使用自己的测试活动和测试收件人。单击分享会创建真实邀请。
@@ -63,6 +67,8 @@ public sealed class InviteButton : MonoBehaviour
 ### 3. 验证首次真实分享
 
 `Init` 只初始化本地状态。请在真机点击分享，选择测试会话并发送，确认收件人能从新链接打开正确的落地页。编辑器只显示预览框，不能代替真机验收。若没有弹出面板，先看 Unity 日志的错误码，再按 [错误排查](README.md#错误排查) 核对发布版本、发送包体和场景。
+
+收到链接后，按需继续接入 [已安装回流](../../docs/platforms.md) 或 [Google Play 首装](../../docs/play.md)。两台设备如何对照结果见 [真机验收](../../docs/qa.md)。
 
 **可选的离线演示**　没有联网需求时才使用 [Demo](Demo/)。保留 .meta 文件，在空场景中运行 SharePanel.prefab。它自行初始化 Mock，不能与正式脚本同时运行，也不会生成有效邀请。
 
@@ -157,6 +163,8 @@ RippleXA.ShareWithOptions("CONFIG_ID", options);
 
 ## 接收归因
 
+首次接入建议先复制 [完整接收组件](../../docs/platforms.md)。下例演示如何把默认 HTTPS 链接接入已有组件，两种写法选一种。
+
 在用户授权且 Init 完成后订阅事件，再启用采集。下面的方法可放入持久化的启动组件，初始化后调用 `EnableInvites()`。将示例域名替换为平台分配的唤起域和分享域，仅传主机名。
 
 ```csharp
@@ -165,12 +173,17 @@ void EnableInvites()
     RippleXA.AttributionReceived += OnInvite;
     RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com",
         listenForLinks: true,
-        readPlay: Application.platform == RuntimePlatform.Android);
+        readPlay: false);
 }
 
 void OnInvite(RippleXA.Attribution a)
 {
-    if (a.IsMock || a.Status != "matched") return;
+    if (a.IsMock) return;
+    if (a.Status != "matched")
+    {
+        Debug.LogWarning(a.Source + " " + a.Status + " " + a.Reason);
+        return;
+    }
     string room;
     if (a.RouteName == "team_invite" && a.RouteArgs != null &&
         a.RouteArgs.TryGetValue("room", out room))
@@ -192,6 +205,8 @@ void OnDestroy()
 
 ### Google Play Install Referrer
 
+[完整首装示例与测试步骤](../../docs/play.md)
+
 主动读取默认关闭。开启 `readPlay` 或调用 `RippleXA.ReadPlayReferrer()` 前，在 Android 宿主的 Gradle dependencies 中加入以下依赖，项目已有时复用。
 
 ```gradle
@@ -210,7 +225,7 @@ RippleXA.HandleIncomingLink("https://open.ripplexa.com/a/clk_demo");
 RippleXA.HandlePlayReferrer("utm_source=game&rx_click_id=clk_demo");
 ```
 
-自定义唤起需显式指定可信入口，例如 `RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com", true, true, "mygame://share");`。第五个参数与包体唤起地址去掉查询串后的值逐字一致，包含路径并区分尾部斜杠。仅解析唯一的 `rx_click_id`，忽略业务查询参数。Scheme 回调来源为 `scheme`，按回流处理。
+自定义唤起需显式指定可信入口，例如 `RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com", true, false, "mygame://share");`。第五个参数与包体唤起地址去掉查询串后的值逐字一致，包含路径并区分尾部斜杠。仅解析唯一的 `rx_click_id`，忽略业务查询参数。Scheme 回调来源为 `scheme`，按回流处理。
 
 两个 Handle 方法返回是否接收输入。最终归因请看回调。Play 只接受唯一的 `rx_click_id`，不上传原始查询串。安装 ID、Play 处理状态和待上传请求保存在 PlayerPrefs。请评估系统备份恢复、数据授权与本地存储策略。归因事件凭证仅保存在进程内。
 

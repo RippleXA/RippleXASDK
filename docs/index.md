@@ -6,6 +6,8 @@
 
 将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，从 [首次接入](https://console.ripplexa.com/#/dev/quickstart) 复制当前发送包体和已发布活动的正式环境代码，直接验证真实分享。需要接收邀请时，另行配置链接与安装来源。
 
+第一次使用 Console？从[从创建游戏到发布活动](https://console.ripplexa.com/#/docs?topic=integration)。活动已发布时，按下表选择一条路径。
+
 ## 选择接入路径
 
 |目标|从哪里开始|验收依据|
@@ -13,7 +15,8 @@
 |只发送文本和链接|[快速开始](../Unity/Lite/README.md#快速开始) → [联网配置](../Unity/Lite/README.md#联网配置)|接收端收到可访问的真实分享链接|
 |邀请好友进房|[场景和预取](../Unity/Lite/README.md#场景和预取) → [邀请示例](examples.md)|回调匹配，游戏服务端批准入房|
 |接收已安装用户|[平台配置](platforms.md) → [接收归因](../Unity/Lite/README.md#接收归因)|冷启动、热启动均有匹配回调|
-|接收新安装用户|[Google Play Install Referrer](../Unity/Lite/README.md#google-play-install-referrer)|测试轨道首次启动匹配安装来源|
+|接收新安装用户|[Google Play Install Referrer](play.md)|测试轨道首次启动匹配安装来源|
+|测试交付|[真机验收与日志](qa.md)|发送和接收记录能够对应同一条邀请|
 
 ## 从分享按钮到回流
 

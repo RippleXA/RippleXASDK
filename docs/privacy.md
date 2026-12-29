@@ -29,6 +29,22 @@
 - 接入前与部署方明确数据接收方、存储地区、日志和业务记录的保留期限、删除流程与责任人。玩家可通过游戏内隐私入口或运营方客服提出访问、撤回或删除请求，由运营方查明对应范围并协调部署方处理。仅删除游戏不能删除服务端记录。
 - 排查只传递版本、时间、平台、错误码和必要的脱敏标识。不要公开原始链接、Referrer、令牌、用户标识或完整设备日志。
 
+## 需要授权后再初始化时
+
+将下方方法放进启动组件，替换快速开始的 Awake 初始化。按钮默认禁用。游戏读取到已有授权或用户确认后调用一次，随后再启用接收组件。以下示例仅发送分享。
+
+```csharp
+public void OnSharingAllowed()
+{
+    if (!RippleXA.IsInitialized)
+        RippleXA.Init("GAME_ID", "RIPPLE_ID", RippleXA.Environment.Production,
+            "https://sdk.ripplexa.com");
+    // 在这里启用游戏的分享按钮。
+}
+```
+
+需要随时停止来源转交时，在初始化后使用 `RippleXA.EnableAttribution("open.ripplexa.com", "share.ripplexa.com", false, false)`，由宿主在授权有效期间手动转交。撤回后停用按钮、停止转交并清除归因身份。已发出的请求不会因此撤销。
+
 ## 接入方发布前核对
 
 按实际功能更新游戏隐私说明和商店披露，明确玩家联系渠道。以真机联网记录核对 SDK 和游戏其他组件，分别检查首次运行、未授权、退出、取消分享和正常回流。参考 [Apple 应用隐私说明](https://developer.apple.com/app-store/app-privacy-details/) 和 [Google Play 数据安全说明](https://support.google.com/googleplay/android-developer/answer/10787469?hl=zh-Hans)。
