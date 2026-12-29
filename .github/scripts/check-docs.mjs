@@ -1,14 +1,18 @@
-import {readFileSync, existsSync} from "node:fs";
+import {readFileSync, existsSync, readdirSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import assert from "node:assert/strict";
 const read = p => readFileSync(p,"utf8");
 const source = read("Unity/Lite/RippleXA.cs");
 const version = source.match(/const string Version = "(\d+\.\d+\.\d+)"/)[1];
-for(const file of ["LICENSE.md","docs/index.md","docs/api.md","docs/privacy.md","docs/examples.md","docs/platforms.md","docs/play.md","docs/qa.md","Unity/Lite/README.md","CHANGELOG.md","AGENTS.md","README.md"]){
+const root="Unity/Lite/";
+const tag=process.env.GITHUB_REF_TYPE==="tag" ? process.env.GITHUB_REF_NAME : "";
+if(tag.startsWith("unity-lite-")) assert.equal(tag,"unity-lite-v"+version);
+const markdown=dir=>readdirSync(dir).filter(n=>n.endsWith(".md")).map(n=>dir+"/"+n);
+for(const file of [...markdown("."),...markdown("Unity"),...markdown("Unity/Lite"),...markdown(root+"docs"),...markdown("docs")]){
   const body = read(file);
   assert(!/\b(TODO|FIXME|TBD)\b|🔴|已知阻塞|待开发|待联调|待实现|仓库公开前/i.test(body),file+" contains internal notes");
   assert.equal((body.match(/^```/gm)||[]).length%2,0,file);
-  if(!file.startsWith("docs/") && file!=="AGENTS.md" && file!=="LICENSE.md") assert(body.includes(version),file);
+  if(["./README.md",root+"README.md",root+"CHANGELOG.md"].includes(file)) assert(body.includes(version),file);
   for(const [,url] of body.matchAll(/\]\(([^)]+)\)/g)){
     if(url.startsWith("https://")) continue;
     const [path,anchor]=url.split("#");
@@ -18,6 +22,6 @@ for(const file of ["LICENSE.md","docs/index.md","docs/api.md","docs/privacy.md",
   }
 }
 for(const [,method] of source.matchAll(/public static (?:void|bool) (\w+)\(/g)){
-  if(method!=="WriteBridge") assert(read("docs/api.md").includes(method+"("),method);
+  if(method!=="WriteBridge") assert(read(root+"docs/api.md").includes(method+"("),method);
 }
 console.log("Unity Lite docs OK",version);
