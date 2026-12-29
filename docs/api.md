@@ -38,4 +38,4 @@ Result 提供 ShareId、RefCode、CardId、ConfigVersion、Status、Error 和 Is
 |`TrackEvent(name, userKey, done)`|匹配后报 identify、register 或 tutorial。回调参数为错误字符串，成功为 null|
 |`ClearAttribution()`|退出或切换账号时清理归因身份和凭证|
 
-[错误排查](../Unity/Lite/README.md#错误排查) 列出常见错误与处理方法。
+ShareId 在客户端发送请求前生成。要确认正式邀请已创建，请排除 Mock，检查返回的 RefCode 和 ConfigVersion。分享结果与事件回执单独处理。参阅 [错误排查](../Unity/Lite/README.md#错误排查) 和 [数据与隐私](privacy.md)。

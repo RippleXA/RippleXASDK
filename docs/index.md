@@ -1,5 +1,9 @@
 # Unity Lite 开发者指南
 
+[SDK 使用许可](../LICENSE.md) · [数据与隐私](privacy.md)
+
+供 RippleXA 客户和受托开发者集成、修改并随游戏商用分发。禁止单独转售或分发 SDK。
+
 将一个 [RippleXA.cs](../Unity/Lite/RippleXA.cs) 放进 Unity，先用 Mock 验证分享按钮，再接入已发布活动。需要接收邀请时，另行配置链接与安装来源。
 
 ## 选择接入路径

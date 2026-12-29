@@ -2,6 +2,8 @@
 
 ## Unity Lite 0.2.3
 
+- 文档更新：明确 [使用许可](LICENSE.md)、[数据与隐私](docs/privacy.md)，补充 [排查步骤](Unity/Lite/README.md#错误排查) 和 iPhone 真机验证范围。运行时源码不变。
+
 - 支持显式指定可信 Scheme 或 HTTPS 回流入口，校验唯一点击标识，区分 Scheme 回流与 Play 安装。原有 HTTPS 调用保持可用。
 
 ## Unity Lite 0.2.2

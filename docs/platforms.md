@@ -39,7 +39,7 @@
 
 ## iOS
 
-导出 Xcode 时核查 Libraries/RippleXALite.mm 已加入 UnityFramework。打开 Associated Domains 能力，加入 `applinks:open.ripplexa.com`。若需直接打开分享链接，另加实际分享主机。核对签名和描述文件包含该能力。
+导出 Xcode 时核查 Libraries/RippleXALite.mm 已加入 UnityFramework。仅使用自定义 Scheme 时，按上方 URL Types 配置并将 Play 采集设为 false。使用 Universal Links 时才打开 Associated Domains 能力，加入 `applinks:open.ripplexa.com`。若需直接打开分享链接，另加实际分享主机。核对签名和描述文件包含该能力。
 
 域名管理方需提供 /.well-known/apple-app-site-association，匹配应用标识和授权路径。签名安装后从其他应用点开真实链接，分别测试应用未运行和后台运行。从 App Store 安装后没有邀请线索时无法自动恢复原邀请。
 

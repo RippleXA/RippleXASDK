@@ -1,5 +1,9 @@
 # RippleXA SDK
 
+[SDK 使用许可](LICENSE.md) · [数据与隐私](docs/privacy.md)
+
+供 RippleXA 客户和受托开发者集成、修改并随游戏商用分发。禁止单独转售或分发 SDK。
+
 [开发者文档](docs/index.md) · [AI 接入指引](AGENTS.md)
 
 将分享链接和邀请归因接入 Unity 游戏。当前提供 **Unity Lite 0.2.3 预览版**，支持 Android 和 iOS 构建目标。
@@ -33,7 +37,7 @@
 | 能力 | 适用范围 |
 |---|---|
 | Android | 已在真机验证 Telegram 分享、Scheme 回流和 Google Play 首装归因 |
-| iOS | 已通过 Xcode 无签名编译。签名和真机行为需在目标应用验证 |
+| iOS | iPhone 已验证签名安装、预取、系统分享取消和 Scheme 冷热启动归因 |
 | 分享 | 系统面板发送文本和链接，预览图片由接收平台抓取 |
 | 数据 | 采集分享归因及显式上报的业务事件。业务事件失败后由宿主决定是否重试 |
 
