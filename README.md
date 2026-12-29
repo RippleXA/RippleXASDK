@@ -43,4 +43,4 @@
 
 [Console 接入流程](https://console.ripplexa.com/#/docs) · [平台验证记录](Unity/Lite/README.md#验证记录)
 
-联网前，请确认配置已发布、已启用系统分享，并为受限活动传入正确的场景 ID。请勿把 Console 密码、API Token、Game Secret 或服务端事件密钥放入游戏。
+联网前，请确认活动已发布，并为受限活动传入正确的场景 ID。请勿把 Console 密码、API Token、Game Secret 或服务端事件密钥放入游戏。

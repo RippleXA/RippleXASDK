@@ -56,7 +56,7 @@ public sealed class InviteButton : MonoBehaviour
 自定义 API 源站保留同源上报。正式接入以平台分配的主机名为准，SDK 不会根据外部链接改写带凭证的请求地址。联调时可在 Unity 脚本编译符号中加入 `RIPPLEXA_DIAGNOSTICS`，只输出分享结果的 accepted 或 duplicate 回执状态。这仅表示服务端收到事件，不能证明收件人已读。
 
 
-接入方在 Console 创建并发布落地页和分享活动，确认发送包、目标包、场景和渠道。旧配置改动后需要重新发布。SDK 读取生效版本。请使用 Console 中的实际 ID 替换示例值。
+接入方在 Console 创建并发布落地页和分享活动，确认发送包、目标包和场景。旧配置改动后需要重新发布。SDK 读取生效版本。请使用 Console 中的实际 ID 替换示例值。
 
 |参数|填写方式|
 |---|---|
@@ -66,7 +66,6 @@ public sealed class InviteButton : MonoBehaviour
 |`apiOrigin`|平台确认可用的 HTTPS 源站，不带 API 路径、查询串、片段或凭证。Sandbox 和 Production 均须显式指定|
 |`locale`|可选的 BCP 47 语言标签，最长 35 字节。默认读取当前 UI 语言，无法获取时使用 `und`|
 |`scenarioId`|仅在活动限定场景时必填，最多 64 字节。必须与已发布的场景列表一致|
-|系统分享|新活动默认启用。玩家从系统面板选择应用，无需逐个配置 WhatsApp 等渠道|
 
 在面向真实服务的构建中，将前面 `Awake` 里的初始化调用替换为类似以下的代码。沙箱地址示例使用保留域名，不能直接联网。
 
@@ -86,7 +85,7 @@ RippleXA.Init("g_demo", "p_ios", RippleXA.Environment.Sandbox,
 
 ## 场景和预取
 
-需要展示分享文案、校验系统分享权限或限定场景时，可用以下两个方法替换 `InviteButton` 内的分享方法。预取是可选步骤。直接分享时使用相同的场景 ID 即可。
+需要展示分享文案、验证已发布版本或限定场景时，可用以下两个方法替换 `InviteButton` 内的分享方法。预取是可选步骤。直接分享时使用相同的场景 ID 即可。
 
 ```csharp
 const string Config = "cfg_invite";
@@ -111,7 +110,7 @@ public void ShareInvite()
 }
 ```
 
-- `Prefetch` 返回卡片、版本字符串、语言、渠道和缓存时长。默认自动检查系统分享，接入方只需处理回调错误。预取不会生成分享链接，也不上传安装 ID。
+- `Prefetch` 返回卡片、版本字符串、语言和缓存时长。接入方只需处理回调错误。预取不会生成分享链接，也不上传安装 ID。
 - 仅缓存最近一组完整请求参数对应的预览，最长 300 秒。需要立即检查新版本时传 `refresh: true`。回调在 Mock 和缓存命中时可能同步执行。示例仅打印诊断信息，实际界面可以根据结果决定是否启用按钮。
 - 每次点击都会请求新的分享链接，以创建分享返回的版本为准。可从 `Result` 读取 `ShareId`、`RefCode`、`ConfigVersion`、`CardId`、`Status`、`Error`、`IsMock`。不要把分享回调作为发奖依据。
 
@@ -231,7 +230,7 @@ RippleXA.TrackEvent("register", "player_01", error =>
 
 ### 1. 配置验证按钮不可用或预取失败
 
-在 Console 的「首次接入」依次选游戏、发送包体、活动和场景。游戏须启用，主落地页和活动须发布，活动须启用系统分享。核对最终 APK 或 iOS 主应用的标识，尤其注意 CI、渠道脚本和构建变体。Android 和 iOS 即使同名也要分别用自己的 Ripple ID。
+在 Console 的「首次接入」依次选游戏、发送包体、活动和场景。游戏须启用，主落地页和活动须发布。核对最终 APK 或 iOS 主应用的标识，尤其注意 CI、渠道脚本和构建变体。Android 和 iOS 即使同名也要分别用自己的 Ripple ID。
 
 在移动平台构建目标下，初始化后调用下面的方法。configId 使用活动 ID，未限定场景时 scenarioId 传空字符串。它只刷新预取，不创建分享。
 
@@ -281,7 +280,7 @@ public static void CheckInvite(string configId, string scenarioId)
 
 ### 6. 联系支持
 
-记录带时区的时间、发送和接收平台、应用与 SDK 版本、Config ID、发布版本、场景、渠道、最后成功步骤、错误码及可见的请求 ID。通过双方约定的私密支持渠道提供必要的 ShareId 或 Click ID，或先提供摘要。请勿粘贴完整邀请链接、Referrer、用户标识、Cookie、密钥和原始日志。录屏时移除联系人和通知。
+记录带时区的时间、发送和接收平台、应用与 SDK 版本、Config ID、发布版本、场景、最后成功步骤、错误码及可见的请求 ID。通过双方约定的私密支持渠道提供必要的 ShareId 或 Click ID，或先提供摘要。请勿粘贴完整邀请链接、Referrer、用户标识、Cookie、密钥和原始日志。录屏时移除联系人和通知。
 
 ### 常见错误码
 
@@ -289,8 +288,8 @@ public static void CheckInvite(string configId, string scenarioId)
 |---|---|
 |`select_mobile_target`|在 Unity 切换到 Android 或 iOS 构建目标|
 |`invalid_config`、`invalid_options`|检查 ID、场景、参数个数、字符和长度。服务端仍会校验白名单|
-|`NOT_ALLOWED`|核对发送包体、场景及已发布的系统分享设置|
-|`system_share_disabled`|在活动中启用系统分享并重新发布，然后刷新预取|
+|`NOT_ALLOWED`|核对发送包体、场景及已发布版本|
+|`system_share_disabled`|旧活动与 Lite 不兼容。在 Console 复制活动，核对内容并发布，客户端改用新的 Config ID 后重新预取|
 |`CONFIG_NOT_RELEASED`|先发布落地页，再发布活动配置。强制刷新预览核对版本|
 |`invalid_preview`、`invalid_response`|检查代理有无返回 HTML、是否连到正确 API、SDK 和服务端响应字段是否匹配|
 |`busy`、`panel_unavailable`|避免重复点击。检查当前 Activity 或 iOS 展示控制器和桥接文件|
